@@ -24,6 +24,10 @@ test("the official Gemini SDK validates extraction, embeddings, citations, and p
     const company = [{ ordinal: 0, page: 1, body: companyClause }];
     assert.equal((await extractFindings(document, "tender"))[0].evidence.page, 2);
     assert.equal((await extractFindings(company, "company"))[0].qualifiers.amount, 6_500_000);
+    await fail("schema");
+    assert.equal((await extractFindings(company, "company"))[0].evidence.quote, companyClause);
+    await fail("free_tier");
+    await assert.rejects(extractFindings(document, "tender"), /current tier or region/);
     assert.equal((await embed([tenderClause, companyClause], "document")).length, 2);
     assert.equal((await embed(["turnover"], "query"))[0].length, 768);
     assert.equal((await answerWithEvidence("What is the turnover?", document)).answer, tenderClause);

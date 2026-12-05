@@ -4,7 +4,7 @@ import { companyClause, tenderClause } from "./fictional-pdf";
 
 // An HTTP fixture for the official SDK. Only started by automated tests.
 export function geminiFixture() {
-  let failure: "rate" | "embedding" | "invalid_citation" | null = null;
+  let failure: "rate" | "embedding" | "invalid_citation" | "schema" | "schema_fallback" | "free_tier" | null = null;
   const server = createServer(async (request, response) => {
     response.setHeader("Content-Type", "application/json");
     const raw = [];
@@ -36,6 +36,39 @@ export function geminiFixture() {
       }
       const embeddings = body.requests.map(() => ({ values: [1, ...Array(767).fill(0)] }));
       response.end(JSON.stringify({ embeddings }));
+      return;
+    }
+    const schema = body.generationConfig?.responseJsonSchema;
+    if (body.generationConfig?.temperature !== undefined ||
+        (schema && /"(?:maxItems|minItems|minimum|maximum|anyOf)"\s*:/.test(JSON.stringify(schema)))) {
+      response.writeHead(400).end(JSON.stringify({ error: {
+        code: 400, status: "INVALID_ARGUMENT", message: "Unexpected request fields in BidBrief’s test fixture.",
+      } }));
+      return;
+    }
+    if (failure === "schema") {
+      if (!schema) {
+        response.writeHead(500).end(JSON.stringify({ error: { message: "Expected structured output on the first request." } }));
+        return;
+      }
+      failure = "schema_fallback";
+      response.writeHead(400).end(JSON.stringify({ error: {
+        code: 400, status: "INVALID_ARGUMENT", message: "The response schema is too complex.",
+      } }));
+      return;
+    }
+    if (failure === "schema_fallback") {
+      failure = null;
+      if (schema || body.generationConfig?.responseMimeType !== "application/json") {
+        response.writeHead(500).end(JSON.stringify({ error: { message: "Expected JSON mode on the second request." } }));
+        return;
+      }
+    }
+    if (failure === "free_tier") {
+      failure = null;
+      response.writeHead(400).end(JSON.stringify({ error: {
+        code: 400, status: "FAILED_PRECONDITION", message: "Gemini API free tier is not available in your country.",
+      } }));
       return;
     }
     const input = JSON.parse(body.contents[0].parts[0].text) as {
