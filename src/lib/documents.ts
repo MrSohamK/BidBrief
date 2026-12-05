@@ -1,0 +1,114 @@
+import { MAX_PDF_BYTES, type Chunk, type Evidence, type Finding, type Metadata } from "./domain";
+
+export class DocumentError extends Error {
+  constructor(message: string, readonly kind: "invalid" | "ocr" | "limit" = "invalid") { super(message); }
+}
+
+export function normalizeText(raw: string) {
+  return raw.normalize("NFC").replace(/\u00ad/g, "").replace(/[\u200b\ufeff]/g, "").replace(/\s+/g, " ").trim();
+}
+
+export function hasPdfHeader(bytes: Uint8Array) {
+  return new TextDecoder().decode(bytes.slice(0, 8)).startsWith("%PDF-");
+}
+
+export function validatePdf(bytes: Uint8Array) {
+  if (bytes.length === 0 || !hasPdfHeader(bytes)) throw new DocumentError("Choose a valid PDF file.");
+  if (bytes.length > MAX_PDF_BYTES) throw new DocumentError("This PDF exceeds the 10 MB limit.", "limit");
+}
+
+export function preparePages(pages: string[], graphicPages: boolean[] = []) {
+  if (pages.length > 120) throw new DocumentError("This PDF exceeds the 120-page limit. Split it and upload the relevant sections.", "limit");
+  const chunks: Chunk[] = [];
+  const unreadable: number[] = [];
+  for (const [index, raw] of pages.entries()) {
+    const text = normalizeText(raw);
+    const visible = text.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+    if (visible < 24) {
+      unreadable.push(index + 1);
+    }
+    if (visible === 0 || (visible < 24 && graphicPages[index])) continue;
+
+    let start = 0;
+    while (start < text.length) {
+      let end = Math.min(start + 1400, text.length);
+      if (end < text.length) {
+        const boundary = text.lastIndexOf(" ", end);
+        if (boundary > start + 1000) end = boundary;
+      }
+      chunks.push({ ordinal: chunks.length, page: index + 1, body: text.slice(start, end).trim() });
+      if (end === text.length) break;
+      const overlap = text.indexOf(" ", end - 180);
+      start = overlap >= 0 && overlap < end ? overlap + 1 : end;
+    }
+    if (chunks.length > 480) throw new DocumentError("This PDF contains too much text for one upload. Split it into shorter sections.", "limit");
+  }
+  const readable = pages.length - unreadable.length;
+  if (readable === 0) {
+    if (graphicPages.some(Boolean)) throw new DocumentError("OCR is needed for this PDF. Upload a searchable copy.", "ocr");
+    throw new DocumentError("This PDF contains too little readable text. Check that it has the expected content.");
+  }
+  return { pages: pages.length, unreadable, chunks };
+}
+
+export function verifyEvidence(evidence: Evidence, chunks: Pick<Chunk, "page" | "body">[]): Evidence | null {
+  const quote = normalizeText(evidence.quote);
+  if (quote.length < 12) return null;
+  for (const chunk of chunks) {
+    if (chunk.page !== evidence.page) continue;
+    const body = normalizeText(chunk.body);
+    const exact = body.indexOf(quote);
+    if (exact !== -1) return { page: chunk.page, quote: body.slice(exact, exact + quote.length) };
+  }
+  return null;
+}
+
+export function groundedFindings(findings: Finding[], chunks: Chunk[], kind: "tender" | "company") {
+  return findings.flatMap(finding => {
+    if ((kind === "company") !== (finding.type === "fact")) return [];
+    const evidence = verifyEvidence(finding.evidence, chunks);
+    return evidence ? [{ ...finding, evidence }] : [];
+  });
+}
+
+const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+export function deadlineFromSource(value: string, quote: string) {
+  const cleaned = normalizeText(value);
+  if (!normalizeText(quote).includes(cleaned)) return null;
+  const dateStart = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\b/) ??
+    cleaned.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\b/) ??
+    cleaned.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b/);
+  if (!dateStart) return null;
+  const iso = dateStart[1].length === 4;
+  const year = Number(iso ? dateStart[1] : dateStart[3]);
+  const day = Number(iso ? dateStart[3] : dateStart[1]);
+  const month = /^\d+$/.test(dateStart[2]) ? Number(dateStart[2]) : months.indexOf(dateStart[2].slice(0, 3).toLowerCase()) + 1;
+  const tail = cleaned.slice(dateStart[0].length).trim();
+  const clock = tail.match(/^(?:at\s+)?(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?\s*(?:IST)?$/i);
+  if (tail && !clock && tail.toUpperCase() !== "IST") return null;
+  let hour = clock ? Number(clock[1]) : 23;
+  const minute = clock ? Number(clock[2]) : 59;
+  const meridiem = clock?.[3]?.toLowerCase();
+  if (meridiem) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (meridiem === "pm" ? 12 : 0);
+  }
+  if (year < 2000 || year > 2100 || month < 1 || month > 12 || hour > 23 || minute > 59) return null;
+  const local = new Date(Date.UTC(year, month - 1, day, hour, minute, clock ? 0 : 59));
+  if (local.getUTCDate() !== day) return null;
+  return new Date(local.getTime() - 330 * 60000).toISOString();
+}
+
+export function tenderMetadata(findings: Finding[]) {
+  const metadata: Metadata = {};
+  for (const finding of findings.filter(item => item.type === "metadata")) {
+    const items = metadata[finding.category] ??= [];
+    if (!items.some(item => normalizeText(item.value).toLowerCase() === normalizeText(finding.value).toLowerCase())) {
+      items.push({ label: finding.label, value: finding.value, evidence: finding.evidence });
+    }
+  }
+  const single = (key: string) => metadata[key]?.length === 1 ? metadata[key][0].value : null;
+  const deadline = metadata.deadline?.length === 1 ? deadlineFromSource(metadata.deadline[0].value, metadata.deadline[0].evidence.quote) : null;
+  return { metadata, title: single("title"), reference: single("reference"), issuer: single("issuer"), deadline };
+}
