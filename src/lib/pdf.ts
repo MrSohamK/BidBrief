@@ -26,6 +26,9 @@ export async function extractPdf(bytes: Uint8Array) {
     return preparePages(pages, graphics);
   } catch (error) {
     if (error instanceof DocumentError) throw error;
+    if (error instanceof Error && error.message.startsWith("Setting up fake worker failed:")) {
+      throw new DocumentError("The PDF reader could not start. Resume analysis to retry.");
+    }
     throw new DocumentError("This PDF could not be opened. Check for corruption or password protection.");
   } finally {
     await loading.destroy().catch(() => {});

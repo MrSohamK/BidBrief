@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   distDir: process.env.BIDBRIEF_TEST_BUILD_DIR || ".next",
   serverExternalPackages: ["pdfjs-dist"],
+  outputFileTracingIncludes: {
+    "/api/process": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
   async headers() {
     return [{
       source: "/:path*",
