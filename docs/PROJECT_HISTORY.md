@@ -16,9 +16,16 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Resumable PDF parsing, extraction, and indexing | `src/app/api/process`, `src/lib/pdf.ts`, `src/lib/documents.ts`, `src/lib/ai.ts` |
 | Tender-scoped Q&A and evidence verification | `src/app/api/chat`, `src/app/api/verify`, `src/lib/ai.ts` |
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
-| Public guest workspace | `src/app/demo`, `src/lib/demo.ts`, `src/components/demo-controls.tsx` |
+| Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
-## 6 December 2026 · Guest access and GitHub description
+## 6 December 2026 · Temporary guest workspace
+
+- The portfolio owner wanted guests to use the original workspace with their own PDFs. The shared views now support an empty guest session with the same dashboard, company profile, uploads, document review, tender Q&A, and printable readiness reports.
+- Guest files, extracted data, company details, and history live in tab memory. PDF parsing runs in a browser worker. Only text excerpts and questions go through the guest analysis route to Gemini. The guest flow creates no Supabase users, storage objects, or workspace records.
+- Reloading or leaving clears the session data. The guest entry URL still works and opens the original dashboard. Guests create a company profile before uploading, as in the signed-in workflow.
+- Production build, TypeScript, lint, unit and database suites, and a Chromium workflow with uploaded PDFs passed. The Chromium test checks cited answers, readiness, PDF export, isolation between tabs, and clearing on reload.
+
+## 6 December 2026 · Initial guest demo and GitHub description
 
 - Recruiters needed a way to try the portfolio site without signing up or confirming an email. **Continue as guest** opens `/demo` from both account entry screens. The demo uses a fictional company and tender, cited example questions, and the production readiness rules. Guests can print the sample report. Uploads, saved work, and free-form Q&A belong to signed-in workspaces.
 - Guest screens use fixtures in the repository. They run independently of Supabase and Gemini. The demo needs no account, session, or database migration.

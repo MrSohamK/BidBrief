@@ -6,7 +6,7 @@ const existingUrl = process.env.BIDBRIEF_BROWSER_URL;
 
 export default defineConfig({
   testDir: "./tests/browser",
-  testMatch: configured ? "*.spec.ts" : "setup.spec.ts",
+  testMatch: configured ? ["workflow.spec.ts", "guest.spec.ts"] : ["setup.spec.ts", "guest.spec.ts"],
   timeout: 150_000,
   workers: 1,
   use: {

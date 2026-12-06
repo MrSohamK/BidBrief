@@ -2,7 +2,8 @@ import { DocumentError, preparePages, validatePdf } from "./documents";
 
 export async function extractPdf(bytes: Uint8Array) {
   validatePdf(bytes);
-  const { getDocument, OPS } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const { getDocument, GlobalWorkerOptions, OPS, version } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  if (typeof window !== "undefined") GlobalWorkerOptions.workerSrc = `/pdf-worker?v=${version}`;
   const loading = getDocument({ data: bytes, useSystemFonts: true, disableFontFace: true, stopAtErrors: true });
   try {
     const doc = await loading.promise;

@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import type { Fact } from "@/lib/domain";
-import { post } from "./document-controls";
+import { post } from "@/lib/api-client";
+import { useGuest } from "./guest-context";
 import { Notice } from "./ui";
 
 export function FactControls({ id, verification }: Pick<Fact, "id" | "verification">) {
   const router = useRouter();
+  const guest = useGuest();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [state, setState] = useState(verification);
@@ -16,9 +18,10 @@ export function FactControls({ id, verification }: Pick<Fact, "id" | "verificati
     setBusy(true);
     setError("");
     try {
-      await post("verify", { id, state: next });
+      if (guest) guest.verify(id, next);
+      else await post("verify", { id, state: next });
       setState(next);
-      router.refresh();
+      if (!guest) router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not save verification.");
     } finally {

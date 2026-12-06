@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { supabaseReady } from "@/lib/config";
+import { guestCookie, supabaseReady } from "@/lib/config";
 import { serverClient } from "@/lib/supabase";
 
 export type AuthState = { error?: string; success?: string };
@@ -53,9 +53,15 @@ export async function authenticate(_state: AuthState, fields: FormData): Promise
 }
 
 export async function logout() {
+  (await cookies()).delete(guestCookie);
   if (supabaseReady) {
     const client = await serverClient();
     await client.auth.signOut({ scope: "local" });
   }
+  redirect("/login");
+}
+
+export async function exitGuest() {
+  (await cookies()).delete(guestCookie);
   redirect("/login");
 }

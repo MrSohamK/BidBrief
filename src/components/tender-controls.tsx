@@ -4,13 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FileCheck2, LoaderCircle, Printer, Send, Sparkles } from "lucide-react";
 import type { ChatMessage } from "@/lib/domain";
-import { post } from "./document-controls";
+import { post } from "@/lib/api-client";
+import { useGuest } from "./guest-context";
 import { Notice, Source } from "./ui";
 
 const suggestedQuestions = ["What is the minimum annual turnover required?", "Which documents are mandatory?", "What is the EMD amount?", "What is the submission deadline?"];
 
 export function TenderChat({ tender, messages, enabled }: { tender: string; messages: ChatMessage[]; enabled: boolean }) {
   const router = useRouter();
+  const guest = useGuest();
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState("");
   const [latest, setLatest] = useState<ChatMessage | null>(null);
@@ -24,10 +26,10 @@ export function TenderChat({ tender, messages, enabled }: { tender: string; mess
     setAsking(text);
     setError("");
     try {
-      const receipt = await post<ChatMessage>("chat", { tender, question: text });
+      const receipt = guest ? await guest.ask(tender, text) : await post<ChatMessage>("chat", { tender, question: text });
       setLatest(receipt);
       setQuestion("");
-      router.refresh();
+      if (!guest) router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Your question could not be completed.");
       setQuestion(text);
@@ -62,14 +64,16 @@ export function TenderChat({ tender, messages, enabled }: { tender: string; mess
 
 export function CompareButton({ tender, label = "Run readiness check" }: { tender: string; label?: string }) {
   const router = useRouter();
+  const guest = useGuest();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function run() {
     setPending(true);
     setError("");
     try {
-      await post("match", { tender });
-      router.refresh();
+      if (guest) guest.compare(tender);
+      else await post("match", { tender });
+      if (!guest) router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The comparison could not be completed.");
     } finally {

@@ -1,0 +1,11 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+export const dynamic = "force-static";
+
+export async function GET() {
+  const worker = await readFile(join(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"));
+  return new Response(worker, {
+    headers: { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
+}
