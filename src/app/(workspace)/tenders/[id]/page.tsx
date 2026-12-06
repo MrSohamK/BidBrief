@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ClipboardList, FileCheck2, FileText, MessagesSquare } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileCheck2 } from "lucide-react";
 import { DocumentButtons, ProcessControls } from "@/components/document-controls";
 import { RequirementRows, ResultSummary } from "@/components/readiness";
 import { CompareButton, TenderChat } from "@/components/tender-controls";
+import { TenderTabs, tenderTab } from "@/components/tender-tabs";
 import { Empty, Notice, PageTitle, Source, Status } from "@/components/ui";
 import { tenderContext, tenderRequirements } from "@/lib/tender";
 import { type ChatMessage } from "@/lib/domain";
@@ -14,7 +15,7 @@ export default async function TenderPage({ params, searchParams }: { params: Pro
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const context = await tenderContext(id);
   const { client, tender, doc, job, jobError } = context;
-  const tab = query.tab === "chat" || query.tab === "readiness" ? query.tab : "overview";
+  const tab = tenderTab(query.tab);
   const ready = doc.status === "ready";
   const aiReady = Boolean(process.env.GEMINI_API_KEY);
   const notes = ready && tab !== "chat" ? await tenderRequirements(context) : null;
@@ -30,8 +31,6 @@ export default async function TenderPage({ params, searchParams }: { params: Pro
       chatError = Boolean(history.error);
     }
   }
-  const tabs = [["overview", "Tender overview", FileText], ["chat", "Ask tender", MessagesSquare], ["readiness", "Bid readiness", ClipboardList]] as const;
-
   return <>
     <Link className="text-link back-link" href="/tenders"><ArrowLeft size={16}/> Tenders</Link>
     <PageTitle kicker="TENDER DETAILS" title={tender.title} description={tender.issuer || doc.filename} action={<Status status={doc.status}/>}/>
@@ -41,8 +40,7 @@ export default async function TenderPage({ params, searchParams }: { params: Pro
     {!!doc.unreadable_pages.length && <Notice>Some pages contain little readable text: {doc.unreadable_pages.join(", ")}. Check the original PDF for additional clauses and dates.</Notice>}
     {job?.retrieval === "full_text" && <Notice tone="info">Keyword retrieval is active for this PDF because vector embeddings were unavailable.</Notice>}
     <ProcessControls doc={doc} job={job} aiReady={aiReady}/>
-    <nav className="tabs" aria-label="Tender sections">{tabs.map(([key, label, Icon]) => <Link aria-current={tab === key ? "page" : undefined} key={key}
-      href={key === "overview" ? `/tenders/${id}` : `/tenders/${id}?tab=${key}`} className={tab === key ? "tab-active" : ""}><Icon size={17}/>{label}</Link>)}</nav>
+    <TenderTabs href={`/tenders/${id}`} tab={tab}/>
     {tab === "overview" && <>
       <section className="card panel"><div className="panel-header"><div><h2>Tender information</h2><p>Key details and excerpts from the source PDF.</p></div></div>
         <dl className="metadata-grid">{detailFields.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>
