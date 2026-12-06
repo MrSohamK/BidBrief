@@ -22,7 +22,7 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 
 - The portfolio owner wanted guests to use the original workspace with their own PDFs. The shared views now support an empty guest session with the same dashboard, company profile, uploads, document review, tender Q&A, and printable readiness reports.
 - Guest files, extracted data, company details, and history live in tab memory. PDF parsing runs in a browser worker. Only text excerpts and questions go through the guest analysis route to Gemini. The guest flow creates no Supabase users, storage objects, or workspace records.
-- Reloading or leaving clears the session data. The guest entry URL still works and opens the original dashboard. Guests create a company profile before uploading, as in the signed-in workflow.
+- Reloading or leaving clears the session data. The guest entry URL still works and opens the original dashboard. Guests create a company profile before uploading, as in the signed-in workflow. Explicitly entering guest mode hides any signed-in workspace, and ending guest mode leaves the existing login intact.
 - Production build, TypeScript, lint, unit and database suites, and a Chromium workflow with uploaded PDFs passed. The Chromium test checks cited answers, readiness, PDF export, isolation between tabs, and clearing on reload.
 
 ## 6 December 2026 · Initial guest demo and GitHub description

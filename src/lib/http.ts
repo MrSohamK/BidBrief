@@ -1,7 +1,7 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { supabaseReady } from "./config";
+import { guestCookie, supabaseReady } from "./config";
 import { serverClient } from "./supabase";
 
 export class RequestError extends Error {
@@ -38,6 +38,7 @@ export async function readJson<T>(request: NextRequest, schema: z.ZodType<T>, li
 }
 
 export async function apiInput<T>(request: NextRequest, schema: z.ZodType<T>) {
+  if (request.cookies.get(guestCookie)?.value === "1") throw new RequestError("End the guest session to use your saved workspace.", 401);
   if (!supabaseReady) throw new RequestError("Connect Supabase to use this feature.", 503);
   const input = await readJson(request, schema);
   const client = await serverClient();

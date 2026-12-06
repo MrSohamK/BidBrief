@@ -9,13 +9,10 @@ import type { Company, Document, Tender } from "./domain";
 export const workspace = cache(async () => {
   const guest = (await cookies()).get(guestCookie)?.value === "1";
   const empty = { client: null, company: null, userId: null, email: "", loadError: false, guest };
-  if (!supabaseReady) return empty;
+  if (guest || !supabaseReady) return empty;
   const client = await serverClient();
   const { data, error } = await client.auth.getClaims();
-  if (error || !data?.claims.sub) {
-    if (guest) return empty;
-    redirect("/login");
-  }
+  if (error || !data?.claims.sub) redirect("/login");
   const { data: company, error: companyError } = await client.from("companies").select("*").eq("owner_id", data.claims.sub).maybeSingle();
   return {
     client, company: company as Company | null, userId: data.claims.sub, guest: false,

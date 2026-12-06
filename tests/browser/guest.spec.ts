@@ -57,6 +57,8 @@ test("guest uses the original workflow with uploaded PDFs and loses workspace da
   expect(writes.length).toBeGreaterThan(0);
   expect([...new Set(writes)]).toEqual(["/api/guest"]);
   expect((await context.cookies()).map(cookie => cookie.name)).toEqual(["bidbrief-guest"]);
+  const blocked = await context.request.post("/api/documents", { data: { action: "delete", id: tenderPath.split("/").at(-1) } });
+  expect(blocked.status()).toBe(401);
 
   // A second tab shares the mode cookie but starts with its own empty workspace.
   const other = await context.newPage();
