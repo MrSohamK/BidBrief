@@ -6,7 +6,7 @@ BidBrief is a tender intelligence workspace for Indian MSMEs. Extract cited requ
 
 ## Try it as a guest
 
-Choose **Continue as guest** on the sign-in or sign-up screen, or open the [guest workspace](https://bidbrief-alpha.vercel.app/demo) directly. Review a fictional tender, try example questions with page citations, and run a readiness comparison against sample company evidence. You can print the sample report or save it as a PDF. Sign in to upload your own PDFs, ask free-form questions, and save your work.
+Choose **Continue as guest** on the sign-in or sign-up screen, or open the [guest workspace](https://bidbrief-alpha.vercel.app/demo) directly. Create a company profile, upload your own PDFs, ask questions with page citations, and run and print a readiness report in the regular workspace. BidBrief keeps guest PDFs and workspace data in the current tab’s memory. Reloading, closing the tab, or ending the session clears the workspace. Gemini receives extracted text and questions during analysis, as in the signed-in workflow. Sign in if you want to keep your work.
 
 ## Workflow
 
@@ -45,7 +45,7 @@ npm run build
 npm run test:browser
 ```
 
-`npm run test:db` applies the production migration to an embedded PostgreSQL instance with pgvector and minimal Supabase role and Storage definitions. The browser smoke suite checks the setup state, navigation, and guest workflow. For the complete browser workflow, start a disposable Supabase CLI stack in Cloud, apply the migration, keep email confirmation enabled and permit `http://127.0.0.1:3100/auth/callback**`. Use the stack’s API URL and publishable or local anonymous key. Install Playwright Chromium or set `BIDBRIEF_CHROMIUM` to an installed compatible Chromium executable.
+`npm run test:db` applies the production migration to an embedded PostgreSQL instance with pgvector and minimal Supabase role and Storage definitions. The browser smoke suite checks setup, navigation, and the guest upload workflow with a fictional Gemini HTTP fixture. For the complete browser workflow, start a disposable Supabase CLI stack in Cloud, apply the migration, keep email confirmation enabled and permit `http://127.0.0.1:3100/auth/callback**`. Use the stack’s API URL and publishable or local anonymous key. Install Playwright Chromium or set `BIDBRIEF_CHROMIUM` to an installed compatible Chromium executable.
 
 ```sh
 BIDBRIEF_E2E=1 NEXT_PUBLIC_SUPABASE_URL=<test-api-url> NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<test-publishable-key> npm run test:browser -- workflow.spec.ts

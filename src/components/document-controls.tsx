@@ -9,18 +9,14 @@ import { supabaseKey, supabaseUrl } from "@/lib/config";
 import { BUCKET, categories, MAX_PDF_BYTES, type Document, type Job } from "@/lib/domain";
 import { hasPdfHeader } from "@/lib/documents";
 import { Notice } from "./ui";
-
-export async function post<T>(path: string, input: object): Promise<T> {
-  const result = await fetch(`/api/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
-  const data = await result.json().catch(() => null);
-  if (!result.ok || !data) throw new Error(data?.error || "This request could not be completed. Try again.");
-  return data as T;
-}
+import { post } from "@/lib/api-client";
+import { useGuest } from "./guest-context";
 
 export function UploadForm({ kind, replace, initialCategory, enabled }: {
   kind: "tender" | "company"; replace?: string; initialCategory?: string; enabled: boolean;
 }) {
   const router = useRouter();
+  const guest = useGuest();
   const picker = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [category, setCategory] = useState(initialCategory ?? categories[0]);
@@ -51,6 +47,11 @@ export function UploadForm({ kind, replace, initialCategory, enabled }: {
     try {
       const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
       if (!hasPdfHeader(header)) throw new Error("This file does not have a valid PDF header.");
+      if (guest) {
+        const id = guest.register(file, kind, kind === "tender" ? "Tender" : category, replace);
+        router.push(kind === "tender" ? `/tenders/${id}` : `/documents/${id}`);
+        return;
+      }
       const client = createBrowserClient(supabaseUrl, supabaseKey);
       const { data } = await client.auth.getClaims();
       if (!data?.claims.sub) throw new Error("Your session has expired. Sign in and try again.");
@@ -94,6 +95,7 @@ type Progress = { done?: boolean; busy?: boolean; status?: string; stage?: Job["
 
 export function ProcessControls({ doc, job, aiReady }: { doc: Document; job: Job | null; aiReady: boolean }) {
   const router = useRouter();
+  const guest = useGuest();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -110,7 +112,7 @@ export function ProcessControls({ doc, job, aiReady }: { doc: Document; job: Job
     setError("");
     try {
       for (;;) {
-        const step = await post<Progress>("process", { id: doc.id });
+        const step: Progress = guest ? await guest.process(doc.id) : await post<Progress>("process", { id: doc.id });
         if (step.busy) {
           setError("This document is being processed in another request. Wait a moment, then resume if needed.");
           break;
@@ -123,12 +125,12 @@ export function ProcessControls({ doc, job, aiReady }: { doc: Document; job: Job
       setError(failure instanceof Error ? failure.message : "Processing stopped. Resume to continue.");
     } finally {
       setWorking(false);
-      router.refresh();
+      if (!guest) router.refresh();
     }
   }
 
   return <section className="card form-card process-card">
-    <div className="form-heading"><div className="metric-icon metric-violet"><Sparkles size={19}/></div><div><h2>Analyse this document</h2><p>{message}. Completed batches are saved as processing advances.</p></div></div>
+    <div className="form-heading"><div className="metric-icon metric-violet"><Sparkles size={19}/></div><div><h2>Analyse this document</h2><p>{message}. {guest ? "Completed batches stay available in this tab." : "Completed batches are saved as processing advances."}</p></div></div>
     {(working || stage !== "parse") && <div className="progress-wrap" aria-live="polite"><progress aria-label="Document processing progress" max={100} value={percent}/><span>{percent}%</span></div>}
     {!aiReady && <Notice tone="info">Gemini setup is required for extraction. <Link href="/help">View setup guide</Link>.</Notice>}
     {(error || (job?.error && !working)) && <Notice tone="error">{error || job?.error}</Notice>}
@@ -139,12 +141,14 @@ export function ProcessControls({ doc, job, aiReady }: { doc: Document; job: Job
 
 export function DocumentButtons({ doc, back }: { doc: Document; back: string }) {
   const router = useRouter();
+  const guest = useGuest();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   async function open() {
     setBusy("open");
     setError("");
     try {
+      if (guest) { guest.open(doc.id); return; }
       const { url } = await post<{ url: string }>("documents", { action: "open", id: doc.id });
       const destination = new URL(url);
       const expected = new URL(supabaseUrl);
@@ -161,9 +165,10 @@ export function DocumentButtons({ doc, back }: { doc: Document; back: string }) 
     setBusy("delete");
     setError("");
     try {
-      await post("documents", { action: "delete", id: doc.id });
+      if (guest) guest.remove(doc.id);
+      else await post("documents", { action: "delete", id: doc.id });
       router.push(back);
-      router.refresh();
+      if (!guest) router.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not delete this PDF.");
     } finally {

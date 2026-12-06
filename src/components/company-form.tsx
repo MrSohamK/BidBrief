@@ -4,11 +4,19 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { ArrowRight, Building2, Save } from "lucide-react";
 import { saveCompany } from "@/app/(workspace)/company/actions";
+import { readCompanyProfile } from "@/lib/company-profile";
+import { useGuest } from "./guest-context";
 import { profileFields, type Company } from "@/lib/domain";
 import { Notice } from "./ui";
 
 export function CompanyForm({ company, enabled }: { company: Company | null; enabled: boolean }) {
-  const [state, action, pending] = useActionState(saveCompany, {});
+  const guest = useGuest();
+  const [state, action, pending] = useActionState(guest ? async (_previous, form) => {
+    const { data, error } = readCompanyProfile(form);
+    if (!data) return { error };
+    guest.saveCompany(data.name, data.details);
+    return { saved: true };
+  } : saveCompany, {});
   return <form action={action} className="card form-card">
     <div className="form-heading"><div className="metric-icon metric-blue"><Building2 size={20}/></div><div><h2>Company information</h2><p>Keep your registrations, experience, and capabilities in one place.</p></div></div>
     {state.error && <Notice tone="error">{state.error}</Notice>}

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AlertCircle, ChevronRight, FileText, type LucideIcon } from "lucide-react";
 import { formatDate, type Document, type Evidence, type Result } from "@/lib/domain";
 
-export function Brand({ light = false, href = "/" }: { light?: boolean; href?: string }) {
-  return <Link href={href} className={`brand ${light ? "brand-light" : ""}`}><span className="brand-icon"><FileText size={21}/></span><span>BidBrief<span className="brand-period">.</span></span></Link>;
+export function Brand({ light = false }: { light?: boolean }) {
+  return <Link href="/" className={`brand ${light ? "brand-light" : ""}`}><span className="brand-icon"><FileText size={21}/></span><span>BidBrief<span className="brand-period">.</span></span></Link>;
 }
 
 export function PageTitle({ kicker, title, description, action }: { kicker?: string; title: string; description?: string; action?: React.ReactNode }) {

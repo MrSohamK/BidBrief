@@ -8,8 +8,7 @@ export class RequestError extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
 }
 
-export async function apiInput<T>(request: NextRequest, schema: z.ZodType<T>) {
-  if (!supabaseReady) throw new RequestError("Connect Supabase to use this feature.", 503);
+export async function readJson<T>(request: NextRequest, schema: z.ZodType<T>, limit = 8192) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (request.headers.get("sec-fetch-site") === "cross-site" || (origin && new URL(origin).host !== host)) {
@@ -25,7 +24,7 @@ export async function apiInput<T>(request: NextRequest, schema: z.ZodType<T>) {
     const { value, done } = await stream.read();
     if (done) break;
     size += value.length;
-    if (size > 8192) {
+    if (size > limit) {
       await stream.cancel();
       throw new RequestError("This request is too large.", 413);
     }
@@ -35,11 +34,17 @@ export async function apiInput<T>(request: NextRequest, schema: z.ZodType<T>) {
   try { json = JSON.parse(raw + decoder.decode()); } catch { throw new RequestError("Enter valid request data."); }
   const parsed = schema.safeParse(json);
   if (!parsed.success) throw new RequestError("Check the required fields and try again.");
+  return parsed.data;
+}
+
+export async function apiInput<T>(request: NextRequest, schema: z.ZodType<T>) {
+  if (!supabaseReady) throw new RequestError("Connect Supabase to use this feature.", 503);
+  const input = await readJson(request, schema);
   const client = await serverClient();
   const { data, error } = await client.auth.getClaims();
   const userId = data?.claims.sub;
   if (error || !userId) throw new RequestError("Sign in to use this feature.", 401);
-  return { input: parsed.data, client, userId };
+  return { input, client, userId };
 }
 
 export function apiError(error: unknown) {

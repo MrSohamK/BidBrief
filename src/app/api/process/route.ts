@@ -1,29 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { AiError, embed, extractFindings } from "@/lib/ai";
-import { BUCKET, type Chunk, type Document, type Finding, type Job } from "@/lib/domain";
-import { DocumentError, tenderMetadata } from "@/lib/documents";
+import { BUCKET, type Chunk, type Document, type Job } from "@/lib/domain";
+import { DocumentError } from "@/lib/documents";
 import { apiError, apiInput, applyRate, dbResult, RequestError } from "@/lib/http";
-import { deriveRequirement } from "@/lib/matching";
+import { finalData } from "@/lib/analysis";
 import { extractPdf } from "@/lib/pdf";
 
 export const maxDuration = 60;
-
-function finalData(findings: Finding[], retrieval: Job["retrieval"], kind: Document["kind"]) {
-  const items = Array.from(new Map(findings.map(finding => [
-    [finding.type, finding.category, finding.evidence.page, finding.value.toLowerCase()].join("|"), finding,
-  ])).values());
-  if (kind === "company") return {
-    retrieval,
-    facts: items.map(({ category, label, value, evidence, qualifiers }) => ({ category, label, value, evidence, facts: qualifiers })),
-  };
-  return {
-    ...tenderMetadata(items), retrieval,
-    requirements: items.filter(item => item.type === "requirement").map(item => ({
-      category: item.category, title: item.label, description: item.value, evidence: item.evidence, rule: deriveRequirement(item),
-    })),
-  };
-}
 
 export async function POST(request: NextRequest) {
   try {

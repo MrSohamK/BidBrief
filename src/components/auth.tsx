@@ -32,8 +32,8 @@ export function AuthScreen({ mode, configured, expired = false }: { mode: keyof 
       <div className="auth-other">{mode === "login" ? <>New to BidBrief? <Link href="/signup">Create an account</Link></>
         : <Link className="text-link" href="/login"><ArrowLeft size={15}/> Back to sign in</Link>}</div>
       {(mode === "login" || mode === "signup") && <div className="auth-guest">
-        <Link className="button button-outline" href="/demo">Continue as guest <ArrowRight size={16}/></Link>
-        <p>Explore a sample workspace without an account.</p>
+        <Link className="button button-outline" href="/demo" prefetch={false}>Continue as guest <ArrowRight size={16}/></Link>
+        <p>Use your own PDFs. Your work clears when you leave or reload the workspace.</p>
       </div>}
     </section>
   </main>;

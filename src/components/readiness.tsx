@@ -7,9 +7,7 @@ export function ResultSummary({ matches }: { matches: Match[] }) {
   return <div className="readiness-summary">{results.map(result => <div key={result}><ResultBadge result={result}/><strong>{matches.filter(match => match.result === result).length}</strong></div>)}</div>;
 }
 
-export function RequirementRows({ requirements, matches, report = false, documentHref = id => `/documents/${id}` }: {
-  requirements: Requirement[]; matches?: Match[]; report?: boolean; documentHref?: (id: string) => string;
-}) {
+export function RequirementRows({ requirements, matches, report = false }: { requirements: Requirement[]; matches?: Match[]; report?: boolean }) {
   const indexed = new Map(matches?.map(match => [match.requirement_id, match]));
   if (!requirements.length) return <Empty icon={FileCheck2} title="No requirements with usable evidence" description="Review the full PDF for eligibility and submission clauses."/>;
 
@@ -23,7 +21,7 @@ export function RequirementRows({ requirements, matches, report = false, documen
         <h4>Company evidence</h4>
         {match.company_evidence.length ? match.company_evidence.map(item => <div className="company-evidence" key={item.id}>
           <strong>{item.label}</strong><p>{item.value}</p>
-          <div>{report ? item.document_name : <Link className="text-link" href={documentHref(item.document_id)}>{item.document_name}</Link>} · {item.verification === "verified" ? "Verified" : "Needs review"}</div>
+          <div>{report ? item.document_name : <Link className="text-link" href={`/documents/${item.document_id}`}>{item.document_name}</Link>} · {item.verification === "verified" ? "Verified" : "Needs review"}</div>
           <Source evidence={item}/>
         </div>) : <p>No supporting document was available for this comparison.</p>}
         <h4>Explanation</h4><p>{match.explanation}</p>
