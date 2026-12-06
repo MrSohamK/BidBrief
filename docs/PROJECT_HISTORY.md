@@ -18,6 +18,11 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 6 December 2026 · Portfolio documentation
+
+- The GitHub README now leads with the guest link and explains the PDF upload, review, Q&A, and report workflow in plain language. Technical setup and verification commands remain in the setup guide.
+- Verified that the live Vercel site opens the original empty workspace for guests and keeps saved-workspace API access separate.
+
 ## 6 December 2026 · Temporary guest workspace
 
 - The portfolio owner wanted guests to use the original workspace with their own PDFs. The shared views now support an empty guest session with the same dashboard, company profile, uploads, document review, tender Q&A, and printable readiness reports.

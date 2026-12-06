@@ -16,7 +16,7 @@ You can complete this from a Windows browser. Keep secret values in the provider
 1. Open **API Keys** in Google AI Studio and select **Create API key**.
 2. Select a project eligible for the unpaid Gemini Developer API. Keep billing disabled. Free-tier availability and quota vary by project and country.
 3. Copy the key into `GEMINI_API_KEY` in the Vercel dashboard when you reach the next step. Keep this key out of chat, GitHub, and browser-side code.
-4. BidBrief requests `gemini-3.1-flash-lite` and `gemini-embedding-001`. Verify your project offers both models on the free tier. If the embedding endpoint is unavailable, analysis and Q&A use PostgreSQL keyword retrieval.
+4. BidBrief requests `gemini-3.1-flash-lite` and `gemini-embedding-001`. Verify your project offers both models on the free tier. If the embedding endpoint is unavailable, Q&A falls back to keyword retrieval.
 
 [Google AI Studio API keys](https://aistudio.google.com/apikey) · [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Google terms for unpaid services](https://ai.google.dev/gemini-api/terms)
 
@@ -53,3 +53,44 @@ You can complete this from a Windows browser. Keep secret values in the provider
 | Comparison is stale | Company details or evidence changed. Run the readiness check again before exporting. |
 
 Use only public tender documents and fictional company records while testing. Review every report against the original tender and amendments before acting on it.
+
+## Architecture
+
+- Next.js App Router, TypeScript, Tailwind CSS, and accessible custom components.
+- Supabase Auth with server-rendered sessions, private Storage, PostgreSQL, and Row Level Security. Authenticated browser uploads go straight to Storage. The backend uses the signed-in session and a publishable key. Apply the [database migration](../supabase/migrations/202612050001_bidbrief.sql) when setting up a new Supabase project.
+- PDF.js extracts numbered pages. Chunked extraction uses the Gemini Developer API and the official Google GenAI SDK. Gemini 3.1 Flash-Lite returns structured findings. The server verifies each quote against the claimed PDF page before storing it.
+- Gemini Embedding 001 produces normalized 768-dimensional vectors. Retrieval ranks keyword and vector matches from the selected tender with reciprocal rank fusion. Signed-in workspaces fall back to PostgreSQL full-text retrieval. Guests retrieve passages from text and vectors held in the browser tab. Answers use at most eight retrieved chunks.
+- For signed-in workspaces, checkpointed processing preserves completed work between requests. Each call claims a short database lease. Continue with **Resume analysis** after leaving the page, a timeout, or a quota error.
+- Readiness checks are deterministic. Explicit thresholds for a comparable financial year or project scope can be assessed from verified evidence. Ambiguous clauses, exemptions, conflicts, and qualifications requiring judgment need review. A low project count becomes **DOES NOT MEET** only when the supported record is explicitly complete. Reports become stale when company evidence changes.
+
+## Limits and data handling
+
+The MVP accepts text PDFs of up to 10 MB and 120 pages with up to 480 searchable chunks per PDF. Workspaces support up to 50 tender PDFs and 50 company PDFs. Image-only scans need an OCR-processed replacement. Review pages flagged as having little extractable text. Signed-in limits are eight questions, 30 processing requests, 12 document registrations, and 10 comparisons per user per minute. The guest API limits analysis requests per server instance. The provider may impose stricter project-wide limits. PDF parsing and evidence extraction are designed for short, supervised batches. Leave the tender or document page open while analysis runs.
+
+Use public tenders and fictional company PDFs for development. Gemini’s unpaid services may use submitted content to improve Google products, subject to regional terms. Team accounts, OCR, private production AI hosting, and legal certification are outside this MVP. Final eligibility is determined by the issuing organisation.
+
+## Local development and verification
+
+Use Node.js 24 and the lockfile. Signed-in features require Supabase. Guest mode can open without Supabase, and PDF analysis and Q&A require Gemini.
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run test:db
+npm run build
+npm run test:browser
+```
+
+`npm run test:db` applies the production migration to an embedded PostgreSQL instance with pgvector and minimal Supabase role and Storage definitions. The browser smoke suite checks setup, navigation, and the guest upload workflow with a fictional Gemini HTTP fixture. For the complete browser workflow, start a disposable Supabase CLI stack in Cloud, apply the migration, keep email confirmation enabled and permit `http://127.0.0.1:3100/auth/callback**`. Use the stack’s API URL and publishable or local anonymous key. Install Playwright Chromium or set `BIDBRIEF_CHROMIUM` to an installed compatible Chromium executable.
+
+```sh
+BIDBRIEF_E2E=1 NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321" \
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="your-local-publishable-key" \
+  npm run test:browser -- workflow.spec.ts
+```
+
+The full test uses real Supabase Auth, Mailpit, Storage, PostgREST, and pgvector. An HTTP fixture supplies clearly fictional Gemini responses to the official SDK. The fixture runs only for the automated workflow. `BIDBRIEF_MAILPIT` defaults to `http://127.0.0.1:54324`.
+
+[Supabase Next.js guide](https://supabase.com/docs/guides/auth/server-side/nextjs) · [Gemini models](https://ai.google.dev/gemini-api/docs/models) · [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output) · [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings)
