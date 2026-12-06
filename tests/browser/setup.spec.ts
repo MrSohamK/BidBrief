@@ -51,7 +51,7 @@ test("guests can review a tender, try cited Q&A, and run a sample readiness chec
   await expect(page.getByRole("button", { name: "Print / save PDF" })).toBeVisible();
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("link", { name: "Company evidence" }).click();
-  await expect(page.getByRole("heading", { name: "Company evidence" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Company evidence", level: 1 })).toBeVisible();
   await expect(page.getByText("₹62 lakh in FY 2025–26")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("link", { name: "Create account" }).click();
