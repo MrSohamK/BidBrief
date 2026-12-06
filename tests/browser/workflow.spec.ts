@@ -150,4 +150,11 @@ test("an MSME can analyse PDFs, verify evidence, cite a tender, export a report,
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No company documents" })).toBeVisible();
+
+  await page.goto("/demo");
+  await expect(page.getByRole("heading", { name: "No tenders to display" })).toBeVisible();
+  await page.getByRole("button", { name: "End guest session" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in to BidBrief" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Fictional district procurement tender", exact: true })).toBeVisible();
 });

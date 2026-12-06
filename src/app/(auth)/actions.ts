@@ -35,6 +35,7 @@ export async function authenticate(_state: AuthState, fields: FormData): Promise
     if (!data?.claims.sub) return { error: "Request a fresh recovery link and open it in this browser." };
     const { error } = await client.auth.updateUser({ password });
     if (error) return { error: "Your password could not be updated. Request a fresh link or try a different password." };
+    (await cookies()).delete(guestCookie);
     redirect("/");
   }
   const input = credentials.safeParse({ email, password });
@@ -42,12 +43,16 @@ export async function authenticate(_state: AuthState, fields: FormData): Promise
   if (mode === "signup") {
     const { data, error } = await client.auth.signUp({ ...input.data, options: { emailRedirectTo: await callbackUrl("/company") } });
     if (error) return { error: error.status === 429 ? "Email limits were reached. Try again later." : "The account could not be created. Check the details and try again." };
-    if (data.session) redirect("/company");
+    if (data.session) {
+      (await cookies()).delete(guestCookie);
+      redirect("/company");
+    }
     return { success: "Check your email to confirm your account. Open the confirmation link in this browser." };
   }
   if (mode !== "login") return { error: "Choose a valid authentication action." };
   const { data, error } = await client.auth.signInWithPassword(input.data);
   if (error) return { error: error.status === 429 ? "Too many sign-in attempts. Try again later." : "Sign-in failed. Check your email and password and confirm your email address." };
+  (await cookies()).delete(guestCookie);
   const company = await client.from("companies").select("id").eq("owner_id", data.user.id).maybeSingle();
   redirect(company.data || company.error ? "/" : "/company");
 }
