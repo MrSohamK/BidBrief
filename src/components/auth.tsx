@@ -31,6 +31,10 @@ export function AuthScreen({ mode, configured, expired = false }: { mode: keyof 
       </form>
       <div className="auth-other">{mode === "login" ? <>New to BidBrief? <Link href="/signup">Create an account</Link></>
         : <Link className="text-link" href="/login"><ArrowLeft size={15}/> Back to sign in</Link>}</div>
+      {(mode === "login" || mode === "signup") && <div className="auth-guest">
+        <Link className="button button-outline" href="/demo">Continue as guest <ArrowRight size={16}/></Link>
+        <p>Explore a sample workspace without an account.</p>
+      </div>}
     </section>
   </main>;
 }

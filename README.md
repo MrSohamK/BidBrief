@@ -1,8 +1,12 @@
 # BidBrief
 
-BidBrief is a tender-intelligence and bid-readiness workspace for Indian MSMEs. It turns uploaded tender PDFs into sourced requirements, keeps company evidence in a private document library, and compares verified facts against tender clauses.
+BidBrief is a tender intelligence workspace for Indian MSMEs. Extract cited requirements from tender PDFs, compare them with verified company evidence, and generate bid-readiness reports. Company documents are stored in a private library.
 
-[Browser-based setup guide](docs/SETUP.md) · [Database migration](supabase/migrations/202612050001_bidbrief.sql)
+[Live app](https://bidbrief-alpha.vercel.app/) · [Browser-based setup guide](docs/SETUP.md) · [Project history](docs/PROJECT_HISTORY.md)
+
+## Try it as a guest
+
+Choose **Continue as guest** on the sign-in or sign-up screen, or open the [guest workspace](https://bidbrief-alpha.vercel.app/demo) directly. Review a fictional tender, try example questions with page citations, and run a readiness comparison against sample company evidence. You can print the sample report or save it as a PDF. Sign in to upload your own PDFs, ask free-form questions, and save your work.
 
 ## Workflow
 
@@ -15,7 +19,7 @@ BidBrief is a tender-intelligence and bid-readiness workspace for Indian MSMEs. 
 ## Architecture
 
 - Next.js App Router, TypeScript, Tailwind CSS, and accessible custom components.
-- Supabase Auth with server-rendered sessions, private Storage, PostgreSQL, and Row Level Security. Authenticated browser uploads go straight to Storage. The backend uses the signed-in session and a publishable key.
+- Supabase Auth with server-rendered sessions, private Storage, PostgreSQL, and Row Level Security. Authenticated browser uploads go straight to Storage. The backend uses the signed-in session and a publishable key. Apply the [database migration](supabase/migrations/202612050001_bidbrief.sql) when setting up a new Supabase project.
 - PDF.js extracts numbered pages. Chunked extraction uses the Gemini Developer API and the official Google GenAI SDK. Gemini 3.1 Flash-Lite returns structured findings. The server verifies each quote against the claimed PDF page before storing it.
 - Gemini Embedding 001 produces normalized 768-dimensional vectors. Retrieval ranks keyword and vector matches from the selected tender with reciprocal rank fusion. If embeddings are unavailable, PostgreSQL full-text retrieval is used and labelled in the workspace. Answers use at most eight retrieved chunks.
 - Checkpointed processing preserves completed work between requests. Each call claims a short database lease. Continue with **Resume analysis** after leaving the page, a timeout, or a quota error.
@@ -41,7 +45,7 @@ npm run build
 npm run test:browser
 ```
 
-`npm run test:db` applies the production migration to an embedded PostgreSQL instance with pgvector and minimal Supabase role and Storage definitions. The browser smoke suite checks the setup state and mobile and desktop navigation. For the complete browser workflow, start a disposable Supabase CLI stack in Cloud, apply the migration, keep email confirmation enabled and permit `http://127.0.0.1:3100/auth/callback**`. Use the stack’s API URL and publishable or local anonymous key. Install Playwright Chromium or set `BIDBRIEF_CHROMIUM` to an installed compatible Chromium executable.
+`npm run test:db` applies the production migration to an embedded PostgreSQL instance with pgvector and minimal Supabase role and Storage definitions. The browser smoke suite checks the setup state, navigation, and guest workflow. For the complete browser workflow, start a disposable Supabase CLI stack in Cloud, apply the migration, keep email confirmation enabled and permit `http://127.0.0.1:3100/auth/callback**`. Use the stack’s API URL and publishable or local anonymous key. Install Playwright Chromium or set `BIDBRIEF_CHROMIUM` to an installed compatible Chromium executable.
 
 ```sh
 BIDBRIEF_E2E=1 NEXT_PUBLIC_SUPABASE_URL=<test-api-url> NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<test-publishable-key> npm run test:browser -- workflow.spec.ts

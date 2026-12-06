@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## BidBrief project continuity
+
+Read [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) before changing BidBrief. Update it at the end of project work with the request, decisions, shipped behavior, verification, and any open items that a future session needs. Keep entries concise and link the relevant pull request or commit when available. Keep private chat content, credentials, and company documents out of the log.
