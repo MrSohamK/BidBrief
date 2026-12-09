@@ -1,30 +1,42 @@
 # BidBrief
 
-BidBrief helps Indian micro, small, and medium enterprises (MSMEs) review government tenders and assess whether they are ready to bid. It pulls requirements and deadlines from tender PDFs, answers questions with page citations, and compares eligibility criteria with verified company documents.
+BidBrief helps Indian micro, small, and medium enterprises (MSMEs) assess whether they are ready to bid on government tenders. It is a working alpha for small bid teams, with tender consultants as a secondary audience.
 
-[Try as a guest](https://bidbrief-alpha.vercel.app/demo) · [Open the live app](https://bidbrief-alpha.vercel.app/) · [Developer setup](docs/SETUP.md)
+## The Problem
 
-## Guest mode
+Tender portals help teams find opportunities. Evaluating one still means reading long PDFs, interpreting eligibility clauses, and checking them against company records. Small bid teams can spend time preparing a bid before spotting a missing document or an unmet requirement.
 
-Choose **Continue as guest** to use the full workspace without an account. Upload your own PDFs, verify facts, ask questions, and generate a report. Your PDFs and workspace data stay in the current tab and clear when you reload, close the tab, or end the session. Sign in to keep your work across sessions.
+## The Solution
 
-## How to use it
+BidBrief brings tender requirements and company evidence into one workspace. Teams can review the original wording, verify the facts they rely on, and see which requirements they meet and which need attention before deciding whether to bid.
 
-1. Create a company profile in **Company profile**.
-2. In **Documents**, upload a supporting PDF, choose **Start analysis**, and verify the extracted facts you want to use.
-3. Choose **Upload tender**, add the tender PDF, and start analysis.
-4. Use **Ask tender** to ask about requirements, deadlines, or fees. BidBrief shows the original excerpt and its PDF page when it finds supporting evidence.
-5. Open **Bid readiness** and run the comparison. Review what you meet, what falls short, and what needs evidence or verification. Open **View report** and use **Print / save PDF** to export it.
+## Key Features
 
-Use searchable PDFs up to 10 MB and 120 pages. For a demo, use a public tender and fictional company documents. Gemini processes extracted text and questions during analysis.
+- Extract requirements and deadlines from searchable tender PDFs, and review facts extracted from supporting company PDFs.
+- Ask questions about a tender and get verified excerpts with PDF page citations.
+- Compare tender criteria with verified company evidence, review gaps, and export a bid-readiness report as a PDF.
 
-## Tech stack
+## Product Thinking & Development
 
-| Area | Tools |
-| --- | --- |
-| Web app | Next.js, TypeScript, Tailwind CSS |
-| PDF analysis and Q&A | PDF.js, Google Gemini |
-| Accounts and saved workspaces | Supabase Auth, Storage, PostgreSQL with pgvector |
-| Hosting and browser tests | Vercel, Playwright |
+The case study follows the product from secondary market research, provisional personas, and competitor analysis to positioning, a prioritised MVP, a PRD, UX, and implementation. The alpha delivers the PDF-to-report workflow, with tests for retrieval, citations, and readiness rules. Customer interviews, pilot rollout, pricing, and growth metrics are proposed work.
 
-BidBrief checks quoted passages against their source pages. Readiness results use explicit comparison rules and flag requirements that need human review.
+## Tech Stack
+
+Next.js, TypeScript, Tailwind CSS, PDF.js, Google Gemini API, Supabase (Auth, Storage, and PostgreSQL with pgvector), and Vercel. Tender Q&A uses hybrid retrieval-augmented generation (RAG), combining keyword and vector search.
+
+## Product Documentation
+
+1. [Product Discovery & Strategy](docs/product/01-Product-Discovery-and-Strategy.pdf) · Market research, customer segments, positioning, and a validation plan.
+2. [Product Planning & PRD](docs/product/02-Product-Planning-and-PRD.pdf) · MVP scope, prioritisation, user journeys, requirements, and roadmap.
+3. [Product Design & Development](docs/product/03-Product-Design-and-Development.pdf) · UX flows, proposed mockups, architecture, and AI testing.
+4. [Product Launch & Growth](docs/product/04-Product-Launch-and-Growth.pdf) · Proposed go-to-market plan, pricing hypotheses, and success measures.
+
+## Live Application
+
+Choose **Continue as guest** to try the workspace with your own PDFs. Guest work clears when you reload or leave the session. Sign up to keep your work across sessions.
+
+[Open BidBrief](https://bidbrief-alpha.vercel.app/) · [Try as a guest](https://bidbrief-alpha.vercel.app/demo)
+
+## Source Code
+
+[GitHub repository](https://github.com/MrSohamK/BidBrief) · [Developer setup](docs/SETUP.md)
