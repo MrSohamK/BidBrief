@@ -9,3 +9,7 @@ next-env.d.ts
 .vercel/
 test-results/
 playwright-report/
+/evals/reports/*
+!/evals/reports/baseline-offline/
+!/evals/reports/after-dotted-deadline/
+!/evals/reports/dotted-deadline-comparison/
