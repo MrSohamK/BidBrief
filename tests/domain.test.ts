@@ -59,6 +59,9 @@ test("checks exact source excerpts and refuses mismatched document types, pages 
 test("reads a source-backed IST deadline and rejects invalid or ambiguous dates", () => {
   assert.equal(deadlineFromSource("25/12/2026 at 3:00 PM IST", "Bids close 25/12/2026 at 3:00 PM IST."), "2026-12-25T09:30:00.000Z");
   assert.equal(deadlineFromSource("25 Dec 2026", "Bids close 25 Dec 2026."), "2026-12-25T18:29:59.000Z");
+  assert.equal(deadlineFromSource("24/01/2027 at 3.30 PM IST", "Bid submission closes on 24/01/2027 at 3.30 PM IST."), "2027-01-24T10:00:00.000Z");
+  assert.equal(deadlineFromSource("24/01/2027 at 3.30 IST", "Bid submission closes on 24/01/2027 at 3.30 IST."), null);
+  assert.equal(deadlineFromSource("24/01/2027 at 13.30 PM IST", "Bid submission closes on 24/01/2027 at 13.30 PM IST."), null);
   assert.equal(deadlineFromSource("30/02/2026", "Close 30/02/2026"), null);
   assert.equal(deadlineFromSource("25/12/2026", "Close 24/12/2026"), null);
 });
