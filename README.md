@@ -37,4 +37,4 @@ Sign-up is required to save a workspace across sessions. **Continue as guest** o
 
 ## Source Code
 
-The [application source](src/), [tests](tests/), and [database migrations](supabase/migrations/) are available in this repository. [Setup guide](docs/SETUP.md)
+The [application source](src/), [tests](tests/), and [database migrations](supabase/migrations/) are available in this repository. [Setup guide](docs/SETUP.md) · [AI evaluation](evals/README.md)

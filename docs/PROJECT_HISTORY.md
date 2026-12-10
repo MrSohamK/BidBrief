@@ -18,6 +18,13 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 10 December 2026 · AI evaluation engine
+
+- Added a 60-case synthetic evaluation suite covering PDF parsing, signed-in retrieval, Gemini Q&A and extraction, and readiness. The runner uses a local ephemeral database. [Evaluation guide](../evals/README.md)
+- Saved an offline baseline and paired rerun. A targeted deadline parser fix accepts explicit dotted PM or AM times. The measured keyword-only paraphrase miss remains open for live hybrid testing. [Comparison](../evals/reports/dotted-deadline-comparison/comparison.md)
+- A live baseline was blocked at preflight by missing local Gemini credentials. Offline results cover measurable functions and authored source annotations.
+- Verified lint, type checking, 14 unit and integration tests, the database suite, and two browser tests. The evaluator commit preserves the pre-fix production pipeline for future live comparison. [Pre-fix commit](https://github.com/MrSohamK/BidBrief/commit/ed6e8b8)
+
 ## 9 December 2026 · Product documents at the repository root
 
 - Moved the four case study PDFs to the root with underscore-separated filenames. Added direct links near the top of the [README](../README.md#product-documentation), which explains the implemented alpha and proposed launch work.

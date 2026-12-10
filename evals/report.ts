@@ -124,7 +124,7 @@ export function renderRun(report: RunReport) {
       "",
     ]),
   ];
-  return lines.join("\n") + "\n";
+  return lines.join("\n").trimEnd() + "\n";
 }
 
 export function compareRuns(baseline: RunReport, latest: RunReport) {
