@@ -84,7 +84,8 @@ export function deadlineFromSource(value: string, quote: string) {
   const year = Number(iso ? dateStart[1] : dateStart[3]);
   const day = Number(iso ? dateStart[3] : dateStart[1]);
   const month = /^\d+$/.test(dateStart[2]) ? Number(dateStart[2]) : months.indexOf(dateStart[2].slice(0, 3).toLowerCase()) + 1;
-  const tail = cleaned.slice(dateStart[0].length).trim();
+  const tail = cleaned.slice(dateStart[0].length).trim()
+    .replace(/^(at\s+)?(\d{1,2})\.(\d{2})(?=\s*(?:am|pm)\b)/i, "$1$2:$3");
   const clock = tail.match(/^(?:at\s+)?(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?\s*(?:IST)?$/i);
   if (tail && !clock && tail.toUpperCase() !== "IST") return null;
   let hour = clock ? Number(clock[1]) : 23;
