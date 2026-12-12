@@ -3,6 +3,7 @@ import { z } from "zod";
 import { answerWithEvidence, embed } from "@/lib/ai";
 import { type Chunk } from "@/lib/domain";
 import { apiError, apiInput, applyRate, dbResult, RequestError } from "@/lib/http";
+import { keywordQuery } from "@/lib/tender-search";
 
 export const maxDuration = 60;
 
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     }
     const chunks = dbResult(await client.rpc("bidbrief_search", {
       p_document: tender.document_id, p_company: tender.company_id, p_tender: tender.id,
-      p_query: input.question, p_embedding: vector ? JSON.stringify(vector) : null,
+      p_query: keywordQuery(input.question, Boolean(vector)), p_embedding: vector ? JSON.stringify(vector) : null,
     }), "Tender evidence could not be retrieved.") as Pick<Chunk, "page" | "body">[];
     const response = await answerWithEvidence(input.question, chunks);
     const retrieval = vector ? "hybrid" : "full_text";

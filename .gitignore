@@ -13,3 +13,10 @@ playwright-report/
 !/evals/reports/baseline-offline/
 !/evals/reports/after-dotted-deadline/
 !/evals/reports/dotted-deadline-comparison/
+!/evals/reports/cloud-offline-before/
+!/evals/reports/cloud-offline-after/
+!/evals/reports/cloud-offline-comparison/
+!/evals/reports/live-before/
+!/evals/reports/live-final/
+!/evals/reports/live-comparison/
+!/evals/reports/live-followup/

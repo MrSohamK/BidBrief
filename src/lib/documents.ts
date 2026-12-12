@@ -75,7 +75,8 @@ const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 
 export function deadlineFromSource(value: string, quote: string) {
   const cleaned = normalizeText(value);
-  if (!normalizeText(quote).includes(cleaned)) return null;
+  const source = normalizeText(quote);
+  if (!source.includes(cleaned)) return null;
   const dateStart = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\b/) ??
     cleaned.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\b/) ??
     cleaned.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b/);
@@ -84,19 +85,34 @@ export function deadlineFromSource(value: string, quote: string) {
   const year = Number(iso ? dateStart[1] : dateStart[3]);
   const day = Number(iso ? dateStart[3] : dateStart[1]);
   const month = /^\d+$/.test(dateStart[2]) ? Number(dateStart[2]) : months.indexOf(dateStart[2].slice(0, 3).toLowerCase()) + 1;
-  const tail = cleaned.slice(dateStart[0].length).trim()
-    .replace(/^(at\s+)?(\d{1,2})\.(\d{2})(?=\s*(?:am|pm)\b)/i, "$1$2:$3");
-  const clock = tail.match(/^(?:at\s+)?(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?\s*(?:IST)?$/i);
-  if (tail && !clock && tail.toUpperCase() !== "IST") return null;
+  // An extracted value can stop at the date (or before PM) even when the
+  // citation gives a precise cutoff. Never silently extend it to end of day.
+  const date = dateStart[0];
+  const position = source.indexOf(date);
+  if (position !== source.lastIndexOf(date) || /\d/.test(source[position - 1] ?? "") ||
+      /\d/.test(source[position + date.length] ?? "")) return null;
+  const rest = source.slice(position + date.length).trim().replace(/^,\s*/, "");
+  const tail = cleaned.slice(date.length).trim().replace(/^,\s*/, "");
+  const clock = rest.match(/^(?:at\s+)?(\d{1,2})([:.])(\d{2})(?::(\d{2}))?\s*(am|pm)?\s*(?:IST)?(?=$|[.,;)])/i);
+  if (clock) {
+    if (!clock[0].startsWith(tail) || (clock[2] === "." && !clock[5])) return null;
+  } else {
+    // If a clock appears elsewhere in the citation we cannot safely assign
+    // the date-only default. Leave the deadline for manual review.
+    const surrounding = source.slice(0, position) + " " + rest;
+    if ((tail && tail.toUpperCase() !== "IST") || /^(?:at\s+\d|\d{1,2}[:.])/i.test(rest) ||
+        /\b\d{1,2}(?:[:.]\d{2}|\s*(?:am|pm)\b)/i.test(surrounding)) return null;
+  }
   let hour = clock ? Number(clock[1]) : 23;
-  const minute = clock ? Number(clock[2]) : 59;
-  const meridiem = clock?.[3]?.toLowerCase();
+  const minute = clock ? Number(clock[3]) : 59;
+  const second = clock ? Number(clock[4] ?? 0) : 59;
+  const meridiem = clock?.[5]?.toLowerCase();
   if (meridiem) {
     if (hour < 1 || hour > 12) return null;
     hour = (hour % 12) + (meridiem === "pm" ? 12 : 0);
   }
-  if (year < 2000 || year > 2100 || month < 1 || month > 12 || hour > 23 || minute > 59) return null;
-  const local = new Date(Date.UTC(year, month - 1, day, hour, minute, clock ? 0 : 59));
+  if (year < 2000 || year > 2100 || month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return null;
+  const local = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
   if (local.getUTCDate() !== day) return null;
   return new Date(local.getTime() - 330 * 60000).toISOString();
 }

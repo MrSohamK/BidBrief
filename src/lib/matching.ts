@@ -23,10 +23,14 @@ function sourceAmount(quote: string, amount: number | null) {
 
 const countWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
-function sourceCount(quote: string, count: number | null) {
+function sourceCount(quote: string, count: number | null, exhaustive = false) {
   if (count === null) return false;
   const words = countWords[count] ? `(?:${count}|${countWords[count]})` : String(count);
-  return new RegExp(`\\b${words}\\s+(?:\\(\\d+\\)\\s+)?(?:successfully\\s+)?completed\\b|\\bcompleted\\s+${words}\\b`, "i").test(quote);
+  const projects = `(?:${words}\\s+(?:\\(\\d+\\)\\s+)?(?:successfully\\s+)?completed|completed\\s+${words})`;
+  // For a negative decision the completeness statement must describe the count.
+  // "All payments received" elsewhere in a certificate does not suffice.
+  const prefix = exhaustive ? "(?:complete list|total|all)\\b\\s*[:–-]?\\s*(?:of\\s+)?" : "";
+  return new RegExp(`\\b${prefix}${projects}\\b`, "i").test(quote);
 }
 
 function turnoverSupported(qualifiers: Qualifiers, quote: string) {
@@ -37,6 +41,30 @@ function turnoverSupported(qualifiers: Qualifiers, quote: string) {
 function experienceSupported(qualifiers: Qualifiers, quote: string) {
   return sourceCount(quote, qualifiers.count) && includesValue(quote, qualifiers.scope) && includesValue(quote, qualifiers.period) &&
     !/\b(?:or|alternative|subcontracted|ongoing)\b/i.test(quote);
+}
+
+function exhaustiveProjectCount(fact: Fact) {
+  const { quote } = fact.evidence;
+  const { complete, count } = fact.facts;
+  const qualified = /\b(?:not|isn['’]t|aren['’]t|incomplete|partial|pending|sample|examples?|selected|subset|excluding|excludes?|at least|non[- ]?exhaustive)\b/i;
+  return complete && !qualified.test(quote) && sourceCount(quote, count, true);
+}
+
+// A clause can need human review even when its project scope is clear.
+// Keep uncertain records and alternatives visible. Only rule out a different
+// work type when both quoted scopes are explicit and have no subject in common.
+function relevantToProjectReview(requirement: Requirement, fact: Fact) {
+  const { rule, evidence } = requirement;
+  const provided = fact.facts.scope;
+  if (requirement.category !== "experience" || rule.kind !== "review" || !rule.scope || !provided ||
+      !includesValue(evidence.quote, rule.scope) || !includesValue(fact.evidence.quote, provided)) return true;
+  const subject = (scope: string) => canonical(scope).split(" ").filter(word =>
+    !/^(?:completed|successfully|projects?|works?|contracts?|similar|of|the|and|for)$/.test(word));
+  const wanted = subject(rule.scope);
+  const actual = subject(provided);
+  const sentence = evidence.quote.split(/[.!?]/).find(part => includesValue(part, rule.scope));
+  if (!sentence || !sourceCount(sentence, rule.count) || /\b(?:or|either|alternative|equivalent)\b/i.test(sentence)) return true;
+  return !wanted.length || !actual.length || wanted.some(word => actual.includes(word));
 }
 
 export function deriveRequirement(finding: Finding): Requirement["rule"] {
@@ -67,7 +95,7 @@ export function compareRequirements(
 ): Match[] {
   return requirements.map(requirement => {
     const { rule } = requirement;
-    const relevant = facts.filter(fact => fact.verification !== "rejected" &&
+    const relevant = facts.filter(fact => fact.verification !== "rejected" && relevantToProjectReview(requirement, fact) &&
       (fact.category === requirement.category || (requirement.category === "registration" && fact.category === "identity")));
     const evidence = (items: Fact[]): CompanyEvidence[] => items.slice(0, 12).map(fact => ({
       ...fact.evidence, id: fact.id, document_id: fact.document_id, document_name: documents[fact.document_id] ?? "Company document",
@@ -100,7 +128,8 @@ export function compareRequirements(
     if (rule.kind === "completed_projects_min") {
       const candidates = relevant.filter(fact =>
         (!fact.facts.scope || canonical(fact.facts.scope) === canonical(rule.scope)) &&
-        (!fact.facts.period || canonical(fact.facts.period) === canonical(rule.period)));
+        (!fact.facts.period || !includesValue(fact.evidence.quote, fact.facts.period) ||
+          canonical(fact.facts.period) === canonical(rule.period)));
       if (!candidates.length) return missing();
       const supported = candidates.filter(fact => fact.verification === "verified" &&
         canonical(fact.facts.scope) === canonical(rule.scope) && canonical(fact.facts.period) === canonical(rule.period) &&
@@ -109,7 +138,7 @@ export function compareRequirements(
       if (rule.count !== null && !incompleteTender && supported.length === candidates.length && counts.size === 1) {
         const [count] = counts;
         if (count >= rule.count) return answer("MEETS", `Verified evidence lists ${count} matching completed projects against a minimum of ${rule.count}.`, "Include the verified project completion evidence.", supported);
-        const exhaustive = supported.every(fact => fact.facts.complete && /\b(?:all|complete list|total)\b/i.test(fact.evidence.quote));
+        const exhaustive = supported.every(exhaustiveProjectCount);
         if (exhaustive) return answer("DOES NOT MEET", `The complete verified record shows ${count} matching completed projects against a minimum of ${rule.count}.`, "Check for a permitted alternative in the full tender.", supported);
       }
       return answer("NEEDS VERIFICATION", "The project count, scope, period, or completeness needs confirmation.", "Verify the tender clause and reconcile the completed project records for the same scope and period.", candidates);
@@ -120,7 +149,7 @@ export function compareRequirements(
       if (!candidates.length) return missing();
       const supported = candidates.filter(fact => fact.verification === "verified" && canonical(fact.facts.identifier) === canonical(rule.identifier) &&
         includesValue(fact.evidence.quote, rule.identifier) && /\b(?:registration|registered|certificate)\b/i.test(fact.evidence.quote) &&
-        !/\b(?:cancelled|expired|application|pending|suspended)\b/i.test(fact.evidence.quote));
+        !/\b(?:not|never|no\s+(?:valid\s+)?(?:gstin|udyam|cin|registration|certificate)|unregistered|revoked|invalid|cancell?ed|expired|application|pending|suspended)\b/i.test(fact.evidence.quote));
       const values = new Set(supported.map(fact => canonical(fact.value)));
       if (!incompleteTender && supported.length === candidates.length && values.size === 1) {
         return answer("MEETS", "The matching registration is supported by a verified document.", "Include the verified registration in your submission.", supported);

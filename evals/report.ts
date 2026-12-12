@@ -18,8 +18,9 @@ export type RunReport = {
 function tally(items: CaseResult[]) {
   const counts = { pass: 0, partial: 0, fail: 0, incomplete: 0, error: 0 };
   for (const item of items) counts[item.verdict]++;
-  const complete = counts.pass + counts.partial + counts.fail + counts.error;
-  return { ...counts, complete, total: items.length, critical: items.filter(item => item.critical).length };
+  const complete = counts.pass + counts.partial + counts.fail;
+  // Keep errors in the pass-rate denominator without calling them completed measurements.
+  return { ...counts, complete, terminal: complete + counts.error, total: items.length, critical: items.filter(item => item.critical).length };
 }
 
 function quality(checks: { score: number }[]) {
@@ -87,8 +88,8 @@ export function renderRun(report: RunReport) {
       : "Live uses Gemini for extraction, embedding, and answer selection. Keyword fallback and provider errors are recorded by case. Fixture review supplies human verification decisions.",
     "",
     `**Average quality score** ${percent(overall.points, overall.possible)} across ${overall.count} scored checks (${overall.points}/${overall.possible} points).`,
-    `**Case pass rate** ${percent(total.pass, total.complete)} of ${total.complete} completed cases. ${total.pass} passed, ${total.partial} partial (${percent(total.partial, total.complete)}), ${total.fail + total.error} failed or errored (${percent(total.fail + total.error, total.complete)}).`,
-    `**Evaluation coverage** ${total.incomplete} of ${total.total} cases incomplete. ${total.error} execution errors and ${total.critical} critical cases.`,
+    `**Case pass rate** ${percent(total.pass, total.terminal)} of ${total.terminal} ${total.error ? "terminal results including execution errors" : "completed cases"}. ${total.pass} passed, ${total.partial} partial, ${total.fail} failed.`,
+    `**Evaluation coverage** ${total.complete} of ${total.total} cases completed, ${total.incomplete} incomplete. Execution errors ${total.error}. Critical cases ${total.critical}.`,
     "",
     "## Dimensions", "",
     "| Dimension | Quality | Checks scored | Applicable checks unmeasured |",
@@ -183,7 +184,7 @@ export function renderComparison(baseline: RunReport, latest: RunReport, compari
     `Baseline ${baseline.at} and latest ${latest.at}. Paired ${latest.cases.length} cases in ${latest.mode} mode.`, "",
     "| Metric | Baseline | Latest | Change |", "| --- | ---: | ---: | ---: |",
     comparisonRow("Average quality", old.overall.points, old.overall.possible, current.overall.points, current.overall.possible),
-    comparisonRow("Case pass rate", old.total.pass, old.total.complete, current.total.pass, current.total.complete),
+    comparisonRow("Case pass rate", old.total.pass, old.total.terminal, current.total.pass, current.total.terminal),
     ...old.byDimension.map((row, index) => comparisonRow(row.dimension, row.points, row.possible,
       current.byDimension[index].points, current.byDimension[index].possible)),
     ...old.byCategory.filter(row => row.total).map(row => {
@@ -191,7 +192,7 @@ export function renderComparison(baseline: RunReport, latest: RunReport, compari
       return comparisonRow(`Category / ${row.category}`, row.points, row.possible, now.points, now.possible);
     }),
     "",
-    `Completed cases ${old.total.complete} → ${current.total.complete}. Incomplete cases ${old.total.incomplete} → ${current.total.incomplete}. Critical cases ${old.total.critical} → ${current.total.critical}.`,
+    `Completed cases ${old.total.complete} → ${current.total.complete}. Incomplete cases ${old.total.incomplete} → ${current.total.incomplete}. Execution errors ${old.total.error} → ${current.total.error}. Critical cases ${old.total.critical} → ${current.total.critical}.`,
     "",
     "## Improvements", "", ...list(improved, "No measured score improvements."),
     "", "## Regressions", "", ...list(regressions, "No measured score regressions."),

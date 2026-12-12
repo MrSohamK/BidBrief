@@ -40,6 +40,11 @@ test("offline evaluation parses real PDFs, calls signed-in SQL retrieval, and pr
     assert.equal(score.checks.retrieval?.score, 2);
     assert.equal(score.verdict, "incomplete");
     assert.ok(score.unmeasured.includes("groundedness"));
+    const paraphrase = find(cases, "R05");
+    const keywordOnly = scoreCase(paraphrase, await runner.run(paraphrase));
+    assert.equal(keywordOnly.checks.retrieval?.score, 2);
+    assert.equal(keywordOnly.verdict, "incomplete");
+    assert.ok(keywordOnly.unmeasured.includes("citations"));
     const missing = find(cases, "E01");
     const conflicted = find(cases, "C01");
     const noDocument = scoreCase(missing, await runner.run(missing));
@@ -147,6 +152,15 @@ test("scoring detects fabricated quotes, reports errors and resists masked regre
     schemaVersion, mode: "live", datasetFingerprint: fingerprint, pipelineFingerprint: "test",
     revision: "test", at: "2026-12-10T18:00:00Z", durationMs: 0, providerCalls: 0, cases: [good],
   };
+  const outage = summarize({ ...before, cases: [dropped] });
+  assert.equal(outage.total.complete, 0);
+  assert.equal(outage.total.error, 1);
+  assert.equal(outage.overall.count, 0);
+  assert.deepEqual(outage.byDimension.filter(row => row.unmeasured).map(row => row.dimension),
+    ["correctness", "retrieval", "groundedness", "citations", "completeness"]);
+  const mixed = renderRun({ ...before, cases: [good, { ...dropped, id: "N02" }] });
+  assert.match(mixed, /50.0% of 2 terminal results/);
+  assert.match(mixed, /1 of 2 cases completed, 0 incomplete. Execution errors 1/);
   const after = { ...before, cases: [fabricated] };
   const diff = compareRuns(before, after);
   assert.ok(diff.regressions.length > 0);
@@ -157,6 +171,13 @@ test("scoring detects fabricated quotes, reports errors and resists masked regre
     ...known, output: { kind: "qa", retrieval: "full_text", retrieved: [passage], foreignHits: 0 },
   });
   const summary = summarize({ ...before, cases: [incomplete] });
+  const failedAnswer = scoreCase(item, {
+    ...known, output: { kind: "qa", retrieval: "hybrid", retrieved: [passage], foreignHits: 0 },
+    error: { stage: "answer", message: "Fictional provider outage." },
+  });
+  assert.equal(failedAnswer.verdict, "error");
+  assert.equal(failedAnswer.checks.retrieval?.score, 2);
+  assert.deepEqual(failedAnswer.unmeasured, incomplete.unmeasured);
   assert.equal(summary.overall.possible, 2);
   assert.equal(summary.total.complete, 0);
   assert.equal(summary.total.incomplete, 1);

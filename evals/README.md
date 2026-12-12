@@ -14,11 +14,11 @@ npm run eval -- --mode offline --category conflict
 
 Offline mode parses synthetic PDFs with PDF.js, exercises the signed-in keyword search function in a new in-memory PostgreSQL database, and runs the production metadata and readiness rules. Authored fixture annotations stand in for model findings where those rules need input. It makes zero provider calls. Gemini extraction, vector retrieval, and answer judgement require live mode.
 
-For a live run, use a Gemini Developer API key for development and put it in a local, Git-ignored `.env.evals` file as `GEMINI_API_KEY=...`. Then run the same selected cases or the full dataset.
+For live runs the runner reads `process.env.GEMINI_API_KEY`. In Codex Cloud configure the runtime variable in environment settings and allow HTTPS access to `generativelanguage.googleapis.com`. No credential file is needed. On Node 24.5+ use the managed proxy for the smoke test. Check the N01 result, retrieval mode, citations and provider notes before starting the full run.
 
 ```sh
-node --env-file=.env.evals --conditions=react-server --import tsx evals/run.ts --mode live --case N01
-node --env-file=.env.evals --conditions=react-server --import tsx evals/run.ts --mode live --name live-baseline
+NODE_USE_ENV_PROXY=1 npm run eval -- --mode live --case N01 --strict
+NODE_USE_ENV_PROXY=1 npm run eval -- --mode live --name live-baseline
 ```
 
 If the key is already available as an environment variable, `npm run eval -- --mode live` runs all 60 cases. Live mode uses the existing Gemini SDK calls, production prompts and citation validation. It spaces calls 4.5 seconds apart by default. Use `--delay-ms 7000` for a lower request rate if needed. The report records rate limits, other provider errors, and any keyword fallback. Each run needs only the existing dependencies and, for live mode, a key. A complete live run may take several minutes.
@@ -37,7 +37,7 @@ The evaluated app uses Next.js 16.5.0, TypeScript 6.0.3, PDF.js 6.5.438, Google 
 
 Each applicable check receives **0** for failure, **1** for partial coverage, or **2** for passing. An inapplicable check contributes no points. Applicable checks that need an unavailable stage are unmeasured. A completed case passes when all its checks score 2, partially passes when its lowest score is 1, and fails when a check scores 0. A case marked **incomplete** can still show a measured failure. Execution errors are recorded at the stage where they occurred.
 
-**Average quality** is the points earned divided by possible points across measured checks. **Case pass rate** is the number of passed cases divided by cases with a terminal verdict, including execution errors. Incomplete cases are excluded from this rate and counted separately. Always read the coverage alongside either number.
+**Average quality** is the points earned divided by possible points across measured checks. **Case pass rate** is the number of passed cases divided by cases with a terminal verdict, including execution errors. Incomplete cases are excluded from this rate and counted separately. Only pass, partial and fail count as completed measurements. An error leaves unreached checks unmeasured and retains any already scored checks. Always read the coverage alongside either number.
 
 | Dimension | What it measures |
 | --- | --- |
@@ -68,20 +68,49 @@ Use the same mode, dataset fingerprint, scoring version, and case selection. Com
 ## Recorded results
 
 - [Offline baseline](reports/baseline-offline/summary.md) · 60 cases attempted. The 26 completed cases passed, 34 needed live-model checks, and two measured checks failed.
-- [Offline rerun](reports/after-dotted-deadline/summary.md) and [comparison](reports/dotted-deadline-comparison/comparison.md) · Accepted explicitly marked dotted clock times such as `3.30 PM IST` while keeping ambiguous times unset. R10 improved from 0 to 2 with no measured regression. R05 remains a keyword paraphrase miss and needs a live hybrid run for diagnosis.
-- **Live baseline** · Attempted in this workspace. The runner stopped at preflight because `GEMINI_API_KEY` was unavailable. There is no measured live Gemini quality score, including for adversarial answer behavior.
+- [Offline rerun](reports/after-dotted-deadline/summary.md) and [comparison](reports/dotted-deadline-comparison/comparison.md) · Accepted explicitly marked dotted clock times such as `3.30 PM IST` while keeping ambiguous times unset. R10 improved from 0 to 2 with no measured regression. At that stage R05 remained a keyword paraphrase miss.
+- [Keyword fallback baseline](reports/cloud-offline-before/summary.md), [rerun](reports/cloud-offline-after/summary.md) and [comparison](reports/cloud-offline-comparison/comparison.md) · R05 retrieval improved from 0/2 to 2/2 by searching related workmanship and defect liability terms when embeddings are unavailable. The source uses “defect liability period” on page 4. The question uses “workmanship guarantee”. A retrieved clause alone cannot establish that the terms have identical legal scope. All 26 completed offline cases passed in both runs. The other 34, including R05, remain incomplete.
+- [Live baseline](reports/live-before/summary.md) · After Cloud network access was enabled, N01 passed the smoke test with a page 2 citation and hybrid retrieval. The full baseline had 50 passes, nine failures and one execution error. N11 retrieval was measured but the answer operation failed. The targeted rerun recovered it. The provider error does not establish a product defect.
+
+### Review notes for the December live runs
+
+The runs used the same synthetic dataset and scoring rules. The checkout revision stayed at `b920172` while the working files changed. Use the pipeline fingerprints in the reports to distinguish runs. The live baseline already includes the earlier offline fixes for keyword fallback and completeness checks. The runner shares a document's extraction across cases within a run, so multiple failures can come from one finding.
+
+| Cases | What the original evidence showed | Action |
+| --- | --- | --- |
+| N14, N15 | The amounts and years were correct. Extra turnover fields prevented the simulated reviewer from accepting the records. | Clarified the fields used for turnover. The evaluator still requires all approved qualifiers. |
+| N16, E05, E08, C06 | Equivalent FY phrases differed. In a subsequent run, “completed road projects” and “road projects” failed to match. This lost citations and could hide conflicting records. | Restore source-backed FY wording and separate completion from the work type. Check the original quote for count and completion. |
+| N17 | The requirement omitted the registration type and the company identifier contained a number instead of its type. | Distinguish registration type from number while retaining validity checks. |
+| N19 | The value lost the 3 PM IST clock on page 3, so the deadline defaulted to the end of the day. | Check the time in the cited text as well as the extracted value. |
+| E12 | The invalid calendar date stayed unset but the printed deadline was missing from the findings. | Request the printed text even when its date is impossible. Keep calendar validation. |
+| R01 | The correct manufacturer authorisation clause appeared on physical page 2. The quote omitted the prefix “Printed page 91.” required by the reference. | Keep the automated verdict and flag literal span matching for review. No expectation changed. |
+
+An initial ten-case rerun had eight passes. E08 still needed review and R01 failed. The following full run had 55 passes, one partial and four failures. Its E05 regression and C06 partial result motivated the project scope change. The valid comparison is between full runs with identical case selections. Model responses can vary between runs.
+
+### Last full live run and targeted follow-up
+
+[Full results](reports/live-final/summary.md) · [Baseline comparison](reports/live-comparison/comparison.md) · [Eight-case follow-up](reports/live-followup/summary.md)
+
+The last full run completed 60 cases with 54 passes, five failures and one partial. All 28 Q&A cases used hybrid search. The quality score rose from 94.0% to 96.6% of measured points. N11 gained four previously unavailable answer checks, so the two quality scores have different denominators. Strict comparison flagged R09 classification and A04 correctness and citations as regressions.
+
+- N16, E08 and R09 returned **Needs Verification**. On page 2 the tender excludes ongoing or subcontracted projects. Gemini included this sentence in the minimum project clause. The matching rule correctly avoided deciding automatically in the presence of additional conditions. The fixture expects an automatic decision from count, scope and period alone. A reviewer should check the subcontracting condition before accepting a positive result.
+- R09 showed an unrelated bridge record for a road requirement. After the full run, the review path began filtering explicitly disjoint project scopes. Replaying the same evidence returned **Not Provided** with no bridge citation. Word matching may still miss synonyms. Missing and ambiguous evidence must remain inconclusive.
+- E12 left the impossible date unset but omitted the printed finding. The targeted rerun retained it. Extraction of invalid dates remains variable.
+- R01 retained the strict page-label failure. A04 on page 1 returned the correct deposit and a separate, exact quote stating that no exemption was specified. The reference accepts only the deposit sentence. A04 received partial credit. Neither finding warrants inserting irrelevant text or suppressing supported context to improve a score.
+
+The follow-up reran every non-pass plus E05 and C06. Seven passed and R01 failed. Gemini again separated the project count from the exclusion sentence, so changes in the project results cannot be attributed solely to code. These eight results are separate from the full-run figures. All cases use synthetic records and local database policies. The scores do not measure performance on arbitrary real tenders or a deployed workspace.
 
 Start live with N01, R05, R10, and the adversarial category. Review their context and citations before running all 60 cases. To get a live baseline from before the deadline fix, run the evaluator at [the pre-fix commit](https://github.com/MrSohamK/BidBrief/commit/ed6e8b8).
 
 ```sh
-eval_env_file="$PWD/.env.evals"
+export NODE_USE_ENV_PROXY=1
 git worktree add --detach ../bidbrief-pre-fix ed6e8b8
 (
   cd ../bidbrief-pre-fix
   npm ci
-  node --env-file="$eval_env_file" --conditions=react-server --import tsx evals/run.ts --mode live --name live-baseline
+  npm run eval -- --mode live --name live-baseline
 )
-node --env-file="$eval_env_file" --conditions=react-server --import tsx evals/run.ts --mode live --name live-latest
+npm run eval -- --mode live --name live-latest
 npm run eval -- --baseline ../bidbrief-pre-fix/evals/reports/live-baseline/results.json \
   --latest evals/reports/live-latest/results.json --strict
 ```

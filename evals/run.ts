@@ -39,7 +39,7 @@ async function readReport(file: string): Promise<RunReport> {
 async function provenance() {
   const files = [
     "../src/lib/ai.ts", "../src/lib/pdf.ts", "../src/lib/documents.ts", "../src/lib/analysis.ts",
-    "../src/lib/matching.ts", "../src/lib/domain.ts", "../supabase/migrations/202612050001_bidbrief.sql",
+    "../src/lib/matching.ts", "../src/lib/domain.ts", "../src/lib/tender-search.ts", "../supabase/migrations/202612050001_bidbrief.sql",
   ];
   const hash = createHash("sha256");
   for (const file of files) hash.update(await readFile(new URL(file, import.meta.url))).update("\0");

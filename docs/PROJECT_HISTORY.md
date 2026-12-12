@@ -18,6 +18,13 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 12 December 2026 · Evaluation coverage and evidence review
+
+- After Cloud access was configured, the live N01 smoke test passed. Three full Gemini runs recorded 50, 55 and 54 passes. The last had five failures and one partial. The evaluator separates execution errors from completed cases and lists unmeasured checks. [Comparison](../evals/reports/live-comparison/comparison.md)
+- Keyword fallback searches related workmanship warranty and defect liability terms. R05 retrieval improved from 0/2 to 2/2 offline. Both runs completed 26 cases with 34 incomplete. [Paired reports](../evals/reports/cloud-offline-comparison/comparison.md)
+- Preserved printed submission times, clarified extraction fields and normalized source-backed project scopes and periods. A negative project-count decision needs an explicit total. Ambiguous or partial records require review. A final change filtered unrelated scopes during review. [Targeted follow-up](../evals/reports/live-followup/summary.md) passed seven of eight. Review the remaining extraction variability, exclusion clauses and strict evidence spans in the [evaluation notes](../evals/README.md).
+- Release review added safeguards against partial day matches and ambiguous times, and sends negated or revoked registrations to manual review. Verified 20 automated tests, database checks, lint, types, production build and two Chromium tests with local fixtures. The offline comparison had no regressions. Live Gemini cases N17, N19, C08 and R10 passed on the release candidate. No database or secret changes were required.
+
 ## 10 December 2026 · AI evaluation engine
 
 - Added a 60-case synthetic evaluation suite covering PDF parsing, signed-in retrieval, Gemini Q&A and extraction, and readiness. The runner uses a local ephemeral database. [Evaluation guide](../evals/README.md)

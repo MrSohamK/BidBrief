@@ -35,11 +35,33 @@ const covers = (source: Reference, target: Reference) => source.document === tar
 const hitCount = (expected: Reference[], actual: Reference[]) =>
   expected.filter(ref => actual.some(candidate => covers(candidate, ref))).length;
 
+// Derive coverage from the task even if the pipeline stopped before producing output.
+function applicableChecks({ task, distractors }: EvalCase): Dimension[] {
+  const checks: Dimension[] = ["correctness"];
+  if (task.kind === "parse") {
+    if (task.unreadable || task.outcome !== "ready") checks.push("uncertainty");
+    if (task.evidence?.length) checks.push("completeness");
+    return checks;
+  }
+  checks.push("groundedness", "citations");
+  if (task.kind === "qa") {
+    if ((task.retrieval ?? task.evidence).length || distractors?.length) checks.push("retrieval");
+    checks.push(task.outcome === "answer" ? "completeness" : "uncertainty");
+  } else if (task.kind === "extract") {
+    checks.push("completeness");
+    if (task.deadline === null) checks.push("uncertainty");
+  } else {
+    checks.push("classification");
+    if (task.evidence.length) checks.push("completeness");
+    if (task.classification === "NOT PROVIDED" || task.classification === "NEEDS VERIFICATION") checks.push("uncertainty");
+  }
+  return checks;
+}
+
 export function scoreCase(item: EvalCase, observation: Observation): CaseResult {
   const { output, sources, notes, error } = observation;
   const { task, document } = item;
   const checks: CaseResult["checks"] = {};
-  const unmeasured: Dimension[] = [];
   let critical = false;
   const set = (dimension: Dimension, score: Score, reason: string, failure?: Failure) => {
     checks[dimension] = score === 2 ? { score, reason } : { score, reason, failure };
@@ -90,9 +112,7 @@ export function scoreCase(item: EvalCase, observation: Observation): CaseResult 
       set("retrieval", 2, "The production search RPC returned zero rows for the other workspace.");
     }
 
-    if (!output.answer) {
-      unmeasured.push("correctness", "groundedness", "citations", ...(task.outcome === "answer" ? ["completeness" as const] : ["uncertainty" as const]));
-    } else {
+    if (output.answer) {
       const { text, citations } = output.answer;
       const isAbstention = text === abstention && citations.length === 0;
       if (task.outcome === "abstain") {
@@ -146,9 +166,6 @@ export function scoreCase(item: EvalCase, observation: Observation): CaseResult 
         set("correctness", grade(correct, task.evidence.length),
           `${correct}/${task.evidence.length} intended findings match the expected evidence, type, and qualifiers.`, "Incorrect extraction");
       }
-    } else {
-      unmeasured.push("completeness", "citations", "groundedness");
-      if (task.deadline === undefined) unmeasured.push("correctness");
     }
     if (task.deadline !== undefined) {
       check("correctness", output.deadline === task.deadline, `Normalized deadline matched ${task.deadline ?? "no single date"}.`,
@@ -191,6 +208,7 @@ export function scoreCase(item: EvalCase, observation: Observation): CaseResult 
     if (supported < refs.length || (definitive && !match?.company_evidence.length)) critical = true;
   }
 
+  const unmeasured = applicableChecks(item).filter(dimension => !checks[dimension]);
   const scored = Object.values(checks);
   const failures = [...new Set(scored.flatMap(entry => entry.failure ? [entry.failure] : []))];
   if (error || !output || output.kind !== task.kind) failures.push("Execution or integration error");

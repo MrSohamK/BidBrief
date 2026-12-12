@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Chunk, type Finding, type Job } from "../src/lib/domain";
 import { finalData } from "../src/lib/analysis";
+import { keywordQuery } from "../src/lib/tender-search";
 import { createBidBriefDatabase } from "../tests/support/database.mjs";
 
 type IndexedInput = {
@@ -61,7 +62,7 @@ export async function createRetrieval() {
     await as(scope.owner);
     const { rows } = await db.query<Pick<Chunk, "page" | "body">>(
       "select page,body from bidbrief_search($1,$2,$3,$4,$5::extensions.vector)",
-      [scope.document, scope.company, scope.tender, question, vector ? JSON.stringify(vector) : null],
+      [scope.document, scope.company, scope.tender, keywordQuery(question, Boolean(vector)), vector ? JSON.stringify(vector) : null],
     );
     return rows.map(row => ({ document: id, ...row }));
   }
@@ -73,7 +74,7 @@ export async function createRetrieval() {
     await as(owner.owner);
     const { rows } = await db.query(
       "select id from bidbrief_search($1,$2,$3,$4,$5::extensions.vector)",
-      [foreign.document, foreign.company, foreign.tender, question, vector ? JSON.stringify(vector) : null],
+      [foreign.document, foreign.company, foreign.tender, keywordQuery(question, Boolean(vector)), vector ? JSON.stringify(vector) : null],
     );
     return rows.length;
   }
