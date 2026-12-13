@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { evidenceSchema, factCategories, findingSchema, metadataKeys, requirementCategories, type Chunk } from "./domain";
 import { groundedFindings } from "./documents";
-import { citedExcerpts, preserveTurnoverAlternatives } from "./source-context";
+import { citedExcerpts, preserveTenderContext } from "./source-context";
 
 const GENERATION_MODEL = "gemini-3.1-flash-lite";
 const EMBEDDING_MODEL = "gemini-embedding-001";
@@ -112,7 +112,7 @@ export async function extractFindings(chunks: Chunk[], kind: "company" | "tender
     if (item.type === "metadata") return metadataKeys.some(key => key === item.category) && item.evidence.quote.includes(item.value);
     return (item.type === "requirement" ? requirementCategories : factCategories).some(key => key === item.category);
   });
-  return kind === "tender" ? preserveTurnoverAlternatives(findings, chunks) : findings;
+  return kind === "tender" ? preserveTenderContext(findings, chunks) : findings;
 }
 
 export async function embed(texts: string[], purpose: "document" | "query") {

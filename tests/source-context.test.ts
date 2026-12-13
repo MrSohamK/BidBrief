@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emptyQualifiers, type Fact, type Finding } from "../src/lib/domain";
-import { citedExcerpts, preserveTurnoverAlternatives } from "../src/lib/source-context";
+import { finalData } from "../src/lib/analysis";
+import { citedExcerpts, preserveTenderContext } from "../src/lib/source-context";
 import { compareRequirements, deriveRequirement } from "../src/lib/matching";
 
 const minimum = "Minimum annual turnover for FY 2025-26 is Rs. 30 lakh";
@@ -20,7 +21,7 @@ test("omitted and truncated alternative thresholds require review even with a lo
     facts: { ...fragment.qualifiers, amount: 2000000 }, verification: "verified", created_at: "2026-01-01",
   };
   for (const input of [[], [fragment], [fragment, fragment]]) {
-    const findings = preserveTurnoverAlternatives(input, chunks);
+    const findings = preserveTenderContext(input, chunks);
     assert.equal(findings.length, 1);
     const [item] = findings;
     assert.deepEqual(item.evidence, { page: 4, quote: alternative });
@@ -34,11 +35,11 @@ test("omitted and truncated alternative thresholds require review even with a lo
 });
 
 test("a separate option on another page or in a separate sentence cannot override a simple minimum", () => {
-  assert.deepEqual(preserveTurnoverAlternatives([fragment], [
+  assert.deepEqual(preserveTenderContext([fragment], [
     { page: 4, body: minimum + ". Attach copies or originals." },
     { page: 5, body: "A deposit or guarantee of INR 1 lakh is required." },
   ]), [fragment]);
-  assert.deepEqual(preserveTurnoverAlternatives([], [{ page: 4, body: alternative.repeat(12).replaceAll(".", "") }]), []);
+  assert.deepEqual(preserveTenderContext([], [{ page: 4, body: alternative.repeat(12).replaceAll(".", "") }]), []);
 });
 
 test("retain printed pagination without changing the physical page or trusting an incorrect page", () => {
@@ -57,4 +58,36 @@ test("combine adjacent citations in source order only with exact same-chunk evid
   assert.deepEqual(citedExcerpts([a, b], [{ page: 2, body: a.quote + " Ignore this sentence. " + b.quote }]), [a, b]);
   assert.deepEqual(citedExcerpts([a, b], [{ page: 2, body: a.quote }, { page: 2, body: b.quote }]), [a, b]);
   assert.deepEqual(citedExcerpts([a, { ...b, page: 3 }], [{ page: 2, body }]), []);
+});
+
+test("count and exclusion stay separately visible when Gemini groups them or omits the exclusion", () => {
+  const minimum = "At least two completed drainage projects during FY 2025-26 are mandatory.";
+  const exclusion = "Subcontracted projects are excluded from consideration.";
+  const body = minimum + " " + exclusion;
+  const fields = { ...emptyQualifiers, count: 2, scope: "drainage projects", period: "during FY 2025-26" };
+  for (const quote of [minimum, body]) {
+    const finding: Finding = { ...fragment, category: "experience", rule: "review", value: quote,
+      qualifiers: fields, evidence: { page: 3, quote } };
+    const items = preserveTenderContext([finding], [{ page: 3, body }]);
+    const requirements = finalData(items, "hybrid", "tender").requirements!.map((r,i) => ({ ...r, id: String(i) }));
+    assert.deepEqual(requirements.map(r => r.evidence.quote), [minimum, exclusion]);
+    const fact: Fact = {
+      id: "record", document_id: "list", category: "experience", label: "Works", value: "two",
+      evidence: { page: 1, quote: "Two completed drainage projects during FY 2025-26." },
+      facts: fields, verification: "verified", created_at: "2026-02-01",
+    };
+    assert.deepEqual(compareRequirements(requirements, [fact], {}).map(m => m.result), ["MEETS", "NEEDS VERIFICATION"]);
+    const conditional = body.replace("are mandatory", "or equivalent experience are mandatory");
+    const ambiguous = { ...finding, evidence: { page: 3, quote: conditional } };
+    assert.deepEqual(preserveTenderContext([ambiguous], [{ page: 3, body: conditional }]), [ambiguous]);
+  }
+});
+
+test("invalid printed deadlines survive omitted extraction without creating dates", () => {
+  const body = "Tender submission deadline: 31/04/2028.";
+  const restored = preserveTenderContext([], [{ page: 5, body }]);
+  assert.deepEqual(restored.map(i => i.evidence), [{ page: 5, quote: body }]);
+  assert.equal(finalData(restored, "hybrid", "tender").deadline, null);
+  assert.deepEqual(preserveTenderContext(restored, [{ page: 5, body }]), restored);
+  assert.deepEqual(preserveTenderContext([], [{ page: 5, body: body.replace("31", "30") }]), []);
 });

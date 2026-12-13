@@ -1,15 +1,56 @@
 import { emptyQualifiers, type Chunk, type Evidence, type Finding } from "./domain";
-import { normalizeText, verifyEvidence } from "./documents";
+import { deadlineFromSource, normalizeText, verifyEvidence } from "./documents";
+import { deriveRequirement } from "./matching";
 
 type Passage = Pick<Chunk, "page" | "body">;
 
-// A model can omit an alternative or stop quoting just before "or". Keep
-// these explicit clauses visible for review without inferring a threshold.
-export function preserveTurnoverAlternatives(findings: Finding[], chunks: Passage[]) {
+// A numeric minimum and a separate exclusion need two decisions. Only
+// separate them when the first sentence supports the count on its own.
+function separateExclusions(items: Finding[], page: number, minimum: string, exclusion: string) {
+  if (!/\bcompleted\b.+\bprojects?\b/i.test(minimum) ||
+      /\b(?:if|except|unless|waiver|alternative|may|not(?! less than)|optional|relaxed|subject to)\b/i.test(minimum) ||
+      !/\b(?:projects?|work|contracts?) (?:are |is |shall be )?excluded\b/i.test(exclusion)) return;
+  const combined = minimum + " " + exclusion;
+  const isExperience = (item: Finding) => item.type === "requirement" && item.category === "experience" &&
+    item.evidence.page === page;
+  const count = items.find(item => isExperience(item) &&
+    (item.evidence.quote === combined || item.evidence.quote === minimum));
+  if (!count) return;
+  const numeric: Finding = {
+    ...count, rule: "completed_projects_min", label: "Completed project count only",
+    value: minimum + " Check the separate exclusions before relying on this count.",
+    evidence: { page, quote: minimum },
+  };
+  if (numeric.value.length > 650 || deriveRequirement(numeric).kind !== "completed_projects_min") return;
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (isExperience(items[i]) && [minimum, exclusion, combined].includes(items[i].evidence.quote)) items.splice(i, 1);
+  }
+  items.push(numeric, {
+    type: "requirement", category: "experience", label: "Check project exclusions",
+    rule: "review", value: exclusion, evidence: { page, quote: exclusion }, qualifiers: { ...emptyQualifiers },
+  });
+}
+
+export function preserveTenderContext(findings: Finding[], chunks: Passage[]) {
   const result = [...findings];
   for (const { page, body } of chunks) {
-    for (const quote of normalizeText(body).split(/(?<!\bRs\.)(?<=[.!?])\s+/i)) {
-      if (quote.length > 650 || !/\bturnover\b/i.test(quote) ||
+    const sentences = normalizeText(body).split(/(?<!\bRs\.)(?<=[.!?])\s+/i);
+    for (const [index, quote] of sentences.entries()) {
+      if (quote.length < 12 || quote.length > 650) continue;
+      const next = sentences[index + 1];
+      if (next && next.length <= 650) separateExclusions(result, page, quote, next);
+
+      // An impossible printed date can be omitted by the model. Keep it
+      // visible for review without creating a normalized cutoff.
+      const date = quote.match(/\b(?:bid|tender) submission deadline\s*(?:is|:)?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{4})\b/i)?.[1];
+      if (date && !deadlineFromSource(date, date) && !result.some(item =>
+        item.type === "metadata" && item.category === "deadline" && item.evidence.page === page && item.evidence.quote.includes(date))) {
+        result.push({ type: "metadata", category: "deadline", label: "Check printed deadline",
+          value: date, evidence: { page, quote }, qualifiers: { ...emptyQualifiers }, rule: "review" });
+      }
+
+      // A model may omit an alternative or stop quoting just before "or".
+      if (!/\bturnover\b/i.test(quote) ||
           !/\b(?:minimum|at least|not less than)\b/i.test(quote) ||
           !/\b(?:or|alternatively|in lieu of)\b/i.test(quote) ||
           !/(?:₹|\bINR\b|\bRs\b\.?)\s*[\d,]+/i.test(quote)) continue;
