@@ -79,6 +79,10 @@ test("count and exclusion stay separately visible when Gemini groups them or omi
       facts: fields, verification: "verified", created_at: "2026-02-01",
     };
     assert.deepEqual(compareRequirements(requirements, [fact], {}).map(m => m.result), ["MEETS", "NEEDS VERIFICATION"]);
+    const risk: Finding = { ...finding, category: "disqualification", value: exclusion, evidence: { page: 3, quote: exclusion } };
+    const existing = preserveTenderContext([risk, finding], [{ page: 3, body }]);
+    assert.deepEqual(existing.map(i => [i.category, i.evidence.quote]),
+      [["disqualification", exclusion], ["experience", minimum]]);
     const conditional = body.replace("are mandatory", "or equivalent experience are mandatory");
     const ambiguous = { ...finding, evidence: { page: 3, quote: conditional } };
     assert.deepEqual(preserveTenderContext([ambiguous], [{ page: 3, body: conditional }]), [ambiguous]);
