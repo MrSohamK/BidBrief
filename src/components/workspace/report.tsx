@@ -39,7 +39,7 @@ export function ReportView({ id, data }: { id: string; data?: {
         {!tender.deadline && deadlines.map((item, index) => <Source key={index} evidence={item.evidence}/>)}
         <p>Review this report with the original tender and any amendments. The issuing organisation determines final eligibility. For planning purposes only.</p>
       </section>
-      <section className="card panel"><div className="panel-header"><div><h2>Eligibility summary</h2><p>{requirements.length} extracted requirements assessed.</p></div></div>
+      <section className="card panel"><div className="panel-header"><div><h2>Eligibility summary</h2><p>{requirements.length} extracted {requirements.length === 1 ? "requirement" : "requirements"} assessed.</p></div></div>
         <ResultSummary matches={matches}/>
       </section>
       {results.map((result, index) => <section className="card panel" key={result}><div className="panel-header"><div><h2>{headings[index]}</h2></div></div>
