@@ -2,7 +2,8 @@ import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { evidenceSchema, factCategories, findingSchema, metadataKeys, requirementCategories, type Chunk } from "./domain";
-import { groundedFindings, verifyEvidence } from "./documents";
+import { groundedFindings } from "./documents";
+import { citedExcerpts, preserveTenderContext } from "./source-context";
 
 const GENERATION_MODEL = "gemini-3.1-flash-lite";
 const EMBEDDING_MODEL = "gemini-embedding-001";
@@ -107,10 +108,11 @@ export async function extractFindings(chunks: Chunk[], kind: "company" | "tender
     categories: kind === "company" ? { fact: factCategories } : { metadata: metadataKeys, requirement: requirementCategories },
     source: chunks.map(({ page, body }) => ({ page, text: body })),
   });
-  return groundedFindings(items, chunks, kind).filter(item => {
+  const findings = groundedFindings(items, chunks, kind).filter(item => {
     if (item.type === "metadata") return metadataKeys.some(key => key === item.category) && item.evidence.quote.includes(item.value);
     return (item.type === "requirement" ? requirementCategories : factCategories).some(key => key === item.category);
   });
+  return kind === "tender" ? preserveTenderContext(findings, chunks) : findings;
 }
 
 export async function embed(texts: string[], purpose: "document" | "query") {
@@ -144,8 +146,7 @@ export async function answerWithEvidence(question: string, chunks: Pick<Chunk, "
     "Return up to four excerpts. Each must be a contiguous verbatim quotation from one supplied chunk that supports the answer. Use the PDF page number provided with that chunk, never numbers printed on a page.",
     "If the source is insufficient, return supported false and an empty excerpts array. Do not compose new facts or answer from outside the source.",
   ].join(" "), { question, source: chunks.map(({ page, body }) => ({ page, text: body })) });
-  const validated = result.excerpts.map(excerpt => verifyEvidence(excerpt, chunks));
-  if (!result.supported || !validated.length || validated.some(excerpt => !excerpt)) return { answer: abstention, citations: [] };
-  const citations = Array.from(new Map(validated.flatMap(excerpt => excerpt ? [[excerpt.page + ":" + excerpt.quote, excerpt] as const] : [])).values());
+  const citations = result.supported ? citedExcerpts(result.excerpts, chunks) : [];
+  if (!citations.length) return { answer: abstention, citations: [] };
   return { answer: citations.map(item => item.quote).join("\n\n"), citations };
 }

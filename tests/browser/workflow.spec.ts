@@ -102,7 +102,8 @@ test("an MSME can analyse PDFs, verify evidence, cite a tender, export a report,
   await expect(page.getByText("MEETS", { exact: true })).toHaveCount(2);
   await page.getByRole("link", { name: "View report" }).click();
   await expect(page.getByRole("heading", { name: "Requirements met" })).toBeVisible();
-  const pdf = await page.pdf({ format: "A4", printBackground: true });
+  await expect(page.getByText("1 extracted requirement assessed.", { exact: true })).toBeVisible();
+  const pdf = await page.pdf({ path: test.info().outputPath("readiness.pdf"), format: "A4", printBackground: true });
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to BidBrief" })).toBeVisible();

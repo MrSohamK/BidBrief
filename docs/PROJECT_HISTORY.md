@@ -18,6 +18,17 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 13 December 2026 · Release verification and deployment
+
+- [Pull request #10](https://github.com/MrSohamK/BidBrief/pull/10) preserves conditional turnover clauses, printed pagination, adjacent citations, conflicting project registers and invalid numeric submission dates. Explicit project counts and separate exclusions get distinct decisions. Reanalyse earlier documents and rerun readiness to refresh stored findings. No database migration was required.
+- [Final Gemini comparison](../evals/reports/release-confirmed-diff/comparison.md) recorded 60 of 60 passes, all 297 checks measured, no critical cases and no regressions. The original cases and scoring assertions are unchanged. [Earlier runs and limitations](../evals/README.md)
+- Production build, lint, TypeScript, 28 automated tests, database isolation, 164 offline checks and [three browser tests](../evals/reports/dec13-release/browser.md) passed. The signed-in workflow used disposable local Supabase and the documented Gemini fixture. Retain human review of eligibility conditions and original evidence.
+
+## 13 December 2026 · Release checks on ee9c29a
+
+- [Live comparison](../evals/reports/dec13-diff/comparison.md) recorded 57 passes, 1 partial, 2 failures and no unmeasured checks. Hold for critical C07 (passed a separate retry) and persistent R01. No scoring changes.
+- [Signed-in Chromium workflow](../evals/reports/dec13-full/browser.md) passed before and after 5fa67c4 corrected singular wording in the saved readiness report.
+
 ## 13 December 2026 · Shipping review
 
 - Reproduced dropped compact IST times and conflicting cutoffs collapsed by metadata deduplication. The tender and PDF report now surface unresolved deadlines with original evidence. Reanalysis applies the new cutoff logic to existing tender files.

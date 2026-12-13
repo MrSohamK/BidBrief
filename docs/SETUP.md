@@ -91,6 +91,6 @@ BIDBRIEF_E2E=1 NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321" \
   npm run test:browser -- workflow.spec.ts
 ```
 
-The full test uses real Supabase Auth, Mailpit, Storage, PostgREST, and pgvector. An HTTP fixture supplies clearly fictional Gemini responses to the official SDK. The fixture runs only for the automated workflow. `BIDBRIEF_MAILPIT` defaults to `http://127.0.0.1:54324`.
+The workflow saves the A4 readiness report as `readiness.pdf` in its Playwright output folder under `test-results/`. The full test uses real Supabase Auth, Mailpit, Storage, PostgREST, and pgvector. An HTTP fixture supplies clearly fictional Gemini responses to the official SDK. The fixture runs only for the automated workflow. `BIDBRIEF_MAILPIT` defaults to `http://127.0.0.1:54324`.
 
 [Supabase Next.js guide](https://supabase.com/docs/guides/auth/server-side/nextjs) · [Gemini models](https://ai.google.dev/gemini-api/docs/models) · [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output) · [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings)

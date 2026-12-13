@@ -1,6 +1,6 @@
 import type { Document, Finding, Job } from "./domain";
 import { tenderMetadata } from "./documents";
-import { deriveRequirement } from "./matching";
+import { deriveRequirement, projectScope } from "./matching";
 
 // Normalize the same project qualifiers on both sides of a comparison.
 // Completion is checked against the original quote by the matching rule.
@@ -9,10 +9,7 @@ function projectQualifiers(item: Finding) {
   if (item.category !== "experience") return fields;
   const { quote } = item.evidence;
   const { scope, period } = fields;
-  if (scope && fields.count !== null && quote.toLowerCase().includes(scope.toLowerCase())) {
-    const work = scope.replace(/^(?:successfully\s+)?completed\s+/i, "");
-    if (work.trim()) fields.scope = work;
-  }
+  if (fields.count !== null) fields.scope = projectScope(scope, quote);
   const years = quote.match(/\b(?:during\s+|in\s+)?FY\s+\d{4}-\d{2}\b/gi);
   if (period && years?.length === 1 && /^(?:FY\s+)?\d{4}-\d{2}$/i.test(period) &&
       years[0].toLowerCase().endsWith(period.toLowerCase())) fields.period = years[0];

@@ -38,6 +38,19 @@ function turnoverSupported(qualifiers: Qualifiers, quote: string) {
     sourceAmount(quote, qualifiers.amount) && !/\b(?:average|aggregate|projected|estimated|unaudited|provisional|group|consolidated|or)\b/i.test(quote);
 }
 
+// The model can return the work type alone or include the noun "projects".
+// Expand only the exact phrase in the evidence. A bare "road" cannot turn
+// "completed rural road projects" into "completed road projects".
+export function projectScope(scope: string | null, quote: string) {
+  if (!scope || !includesValue(quote, scope)) return scope;
+  const work = scope.replace(/^(?:successfully\s+)?completed\s+/i, "").trim();
+  if (!work) return scope;
+  if (!/\bprojects?$/i.test(work) && includesValue(quote, `completed ${work} projects`)) {
+    return `${work} projects`;
+  }
+  return work;
+}
+
 function experienceSupported(qualifiers: Qualifiers, quote: string) {
   return sourceCount(quote, qualifiers.count) && includesValue(quote, qualifiers.scope) && includesValue(quote, qualifiers.period) &&
     !/\b(?:or|alternative|subcontracted|ongoing)\b/i.test(quote);
@@ -126,13 +139,16 @@ export function compareRequirements(
     }
 
     if (rule.kind === "completed_projects_min") {
+      // Saved records may predate scope normalization at extraction time.
+      const scope = canonical(projectScope(rule.scope, requirement.evidence.quote));
+      const sameScope = (fact: Fact) => canonical(projectScope(fact.facts.scope, fact.evidence.quote)) === scope;
       const candidates = relevant.filter(fact =>
-        (!fact.facts.scope || canonical(fact.facts.scope) === canonical(rule.scope)) &&
+        (!fact.facts.scope || sameScope(fact)) &&
         (!fact.facts.period || !includesValue(fact.evidence.quote, fact.facts.period) ||
           canonical(fact.facts.period) === canonical(rule.period)));
       if (!candidates.length) return missing();
       const supported = candidates.filter(fact => fact.verification === "verified" &&
-        canonical(fact.facts.scope) === canonical(rule.scope) && canonical(fact.facts.period) === canonical(rule.period) &&
+        sameScope(fact) && canonical(fact.facts.period) === canonical(rule.period) &&
         experienceSupported(fact.facts, fact.evidence.quote));
       const counts = new Set(supported.flatMap(fact => fact.facts.count ?? []));
       if (rule.count !== null && !incompleteTender && supported.length === candidates.length && counts.size === 1) {
