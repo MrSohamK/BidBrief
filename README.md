@@ -31,7 +31,9 @@ Next.js, TypeScript, Tailwind CSS, PDF.js, Google Gemini API, Supabase Auth and 
 
 ## AI Evaluation
 
-The internal benchmark uses 60 synthetic cases to test retrieval, grounded answers, citations, and readiness decisions. The latest recorded full Gemini run completed all 60 cases, with **54 passes, one partial pass, and five failures**. The release’s offline checks measure PDF processing, keyword retrieval, and readiness rules. [Evaluation guide and results](evals/README.md)
+The [December 13 Gemini run](evals/reports/release-confirmed/summary.md) passed **60 of 60 synthetic cases** and all 297 checks. The [earlier benchmark](evals/reports/release-confirmed-diff/comparison.md) had 54 passes, one partial pass and five failures. Model outputs can vary. Check the cited clauses and exclusions before deciding whether to bid.
+
+[Evaluation guide and earlier runs](evals/README.md) · [Browser checks](evals/reports/dec13-release/browser.md) · [Sample readiness report](evals/reports/dec13-release/readiness.pdf)
 
 ## Live Application
 

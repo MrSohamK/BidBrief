@@ -1,6 +1,6 @@
 # BidBrief browser checks · 13 December 2026
 
-Chromium passed both guest and setup tests in 20.9 seconds and the [signed-in workflow](../../../tests/browser/workflow.spec.ts) in 24.2 seconds on the build from [f6e0d68](https://github.com/MrSohamK/BidBrief/commit/f6e0d68).
+Chromium passed both guest and setup tests in 23.2 seconds and the [signed-in workflow](../../../tests/browser/workflow.spec.ts) in 23.7 seconds on the build from [b15d04d](https://github.com/MrSohamK/BidBrief/commit/b15d04d).
 
 | Check | Observed result |
 | --- | --- |

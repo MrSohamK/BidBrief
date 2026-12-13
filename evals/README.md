@@ -71,12 +71,19 @@ Use the same mode, dataset fingerprint, scoring version, and case selection. Com
 
 ### December 13 release verification
 
+**[Final live run](reports/release-confirmed/summary.md)** · 60 passes, zero partial passes, failures, execution errors or unmeasured checks. One run scored 594/594 points over 297 checks. All 28 Q&A cases used hybrid retrieval. The [strict comparison](reports/release-confirmed-diff/comparison.md) with the saved December 12 benchmark reports no regressions and no new critical cases. [Raw output](reports/release-confirmed/results.json)
+
+The evaluated application code is at `04bd93d`. The following commit narrowed TypeScript types in the regression tests. Subsequent changes record results and documentation. The production code and scoring rules are identical across these revisions.
+
 - [First release check](reports/dec13-full/summary.md) · 57 passes, one partial pass and two failures. The [comparison](reports/dec13-diff/comparison.md) identified C07 as a new critical miss. A separate retry passed. The original verdict stands.
 - [First stabilization run](reports/release-live/summary.md) · 59 passes and one failure. [C07, R01 and A04 passed](reports/release-live-diff/comparison.md). A turnover minimum with an explicit alternative now stays available for manual review even when extraction omits the clause or stops early. Answers preserve adjacent printed page labels and join adjacent excerpts only when the joined text occurs in one source chunk on the same physical page.
 - [C06 evidence](reports/release-live/results.json) · The model extracted “road” from one register and “road projects” from the other. Matching dropped the larger count and wrongly returned **DOES NOT MEET**. BidBrief now checks the exact completion phrase in the cited text before expanding a short scope. Replaying the two saved records returns **NEEDS VERIFICATION** with both sources. Distinct scopes such as rural road projects remain separate.
 - [After the scope fix](reports/verified-live/summary.md) · 58 passes and two extraction errors. Gemini was temporarily unavailable for N16 and E04. All 287 measured checks passed. The [two-case retry](reports/verified-retry/summary.md) passed all 10 previously unmeasured checks. These are separate runs.
+- [Next full run](reports/production-candidate/summary.md) · 57 passes, three failures, zero execution errors. [Comparison with the December 12 benchmark](reports/production-comparison/comparison.md) found no new regressions. N16 and E08 returned manual review because the quoted project minimum also included an exclusion. E12 kept an invalid date unset but missed its evidence.
 - [Browser verification](reports/dec13-release/browser.md) · The guest and signed-in workflows passed, including the [PDF export](reports/dec13-release/readiness.pdf).
-- [Offline rerun](reports/verified-offline/summary.md) · All 164 measured checks passed. [Strict comparison](reports/verified-offline-diff/comparison.md) found no regressions or coverage changes. The remaining 133 checks require live Gemini.
+- [Offline rerun](reports/confirmed-offline/summary.md) · All 164 measured checks passed. [Strict comparison](reports/confirmed-offline-diff/comparison.md) found no regressions or coverage changes. The remaining 133 checks require live Gemini.
+
+For explicit project minima followed by a separate exclusion, the report now assesses the numeric count independently and shows the exclusion for review. A passing count alone does not establish eligibility. A documented numeric submission deadline that fails calendar validation can be shown with its source even if Gemini skips it. No valid cutoff is inferred from an impossible date.
 
 The cases and scoring rules are unchanged. The pipeline fingerprint now includes the new source-context helper. The model can vary between runs. Always check the report against the original documents before making a bid decision.
 
