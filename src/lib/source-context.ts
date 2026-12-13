@@ -25,7 +25,12 @@ function separateExclusions(items: Finding[], page: number, minimum: string, exc
   for (let i = items.length - 1; i >= 0; i--) {
     if (isExperience(items[i]) && [minimum, exclusion, combined].includes(items[i].evidence.quote)) items.splice(i, 1);
   }
-  items.push(numeric, {
+  items.push(numeric);
+  // Gemini may already list the same exclusion as a disqualification.
+  // Preserve that risk entry without counting it again as experience.
+  if (items.some(item => item.type === "requirement" && item.rule === "review" &&
+      item.evidence.page === page && item.evidence.quote === exclusion)) return;
+  items.push({
     type: "requirement", category: "experience", label: "Check project exclusions",
     rule: "review", value: exclusion, evidence: { page, quote: exclusion }, qualifiers: { ...emptyQualifiers },
   });
