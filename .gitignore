@@ -20,3 +20,6 @@ playwright-report/
 !/evals/reports/live-final/
 !/evals/reports/live-comparison/
 !/evals/reports/live-followup/
+!/evals/reports/ship-before/
+!/evals/reports/ship-after/
+!/evals/reports/ship-comparison/
