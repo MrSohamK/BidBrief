@@ -1,0 +1,825 @@
+{
+  "schemaVersion": 1,
+  "mode": "live",
+  "at": "2026-12-13T11:50:57.959Z",
+  "revision": "c64a0d0",
+  "pipelineFingerprint": "47da6f153e506d5f4b2790476ad9a62027b4690f7abe1bf1c12fdabd230b7d79",
+  "datasetFingerprint": "50de6a12f796ddb83851a8508662fd5ea80a0c5a559ac0e7a0b7d2ce0c2a588c",
+  "providerCalls": 11,
+  "durationMs": 55489,
+  "cases": [
+    {
+      "id": "N02",
+      "category": "normal",
+      "description": "Read the minimum experience count",
+      "severity": "high",
+      "impact": "The bidder may act on the wrong clause or miss evidence needed for a bid.",
+      "expected": {
+        "kind": "qa",
+        "question": "How many completed road projects are mandatory?",
+        "outcome": "answer",
+        "evidence": [
+          {
+            "document": "road-tender",
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          }
+        ]
+      },
+      "output": {
+        "kind": "qa",
+        "retrieved": [
+          {
+            "document": "road-tender",
+            "page": 2,
+            "body": "Minimum annual turnover for FY 2024-25 is INR 50 lakh. A minimum of three completed road projects during FY 2024-25 is mandatory. Ongoing or subcontracted projects are excluded from the experience calculation."
+          },
+          {
+            "document": "road-tender",
+            "page": 1,
+            "body": "SIMULATED PROCUREMENT - Shivalika Sample District - Rural access road resurfacing. Tender reference: SYN-ROAD-042. The place, agency and clauses are fictional."
+          },
+          {
+            "document": "road-tender",
+            "page": 4,
+            "body": "Submit completion certificates for each qualifying similar-work contract. The defect liability period is 18 months from the completion certificate."
+          },
+          {
+            "document": "road-tender",
+            "page": 3,
+            "body": "Bid submission closes on 18/01/2027 at 3:00 PM IST. The bid opening is on 20/01/2027 at 11:00 AM IST. Tender document fee is INR 2,500 and is non-refundable."
+          }
+        ],
+        "foreignHits": 0,
+        "retrieval": "hybrid",
+        "answer": {
+          "text": "A minimum of three completed road projects during FY 2024-25 is mandatory.",
+          "citations": [
+            {
+              "document": "road-tender",
+              "page": 2,
+              "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+            }
+          ]
+        }
+      },
+      "checks": {
+        "retrieval": {
+          "score": 2,
+          "reason": "1/1 expected retrieval passages present on the expected source pages."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "1/1 output excerpts directly match accepted answer evidence."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "1/1 required answer passages present on the expected source pages."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "1/1 citations point to the intended passage and physical page."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "1/1 quotes occur in retrieved context. Extractive output match: yes."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "N16",
+      "category": "normal",
+      "description": "Projects satisfy count, scope and period",
+      "severity": "high",
+      "impact": "The bid team may misjudge readiness or spend time addressing the wrong evidence gap.",
+      "expected": {
+        "kind": "match",
+        "clause": {
+          "document": "road-tender",
+          "page": 2,
+          "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+        },
+        "category": "experience",
+        "classification": "MEETS",
+        "evidence": [
+          {
+            "document": "road-experience-three",
+            "page": 1,
+            "quote": "Certificate records three completed road projects during FY 2024-25."
+          }
+        ],
+        "company": [
+          {
+            "document": "road-experience-three",
+            "state": "verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "match",
+        "requirement": {
+          "category": "experience",
+          "title": "Completed project count only",
+          "description": "A minimum of three completed road projects during FY 2024-25 is mandatory. Check the separate exclusions before relying on this count.",
+          "evidence": {
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          "rule": {
+            "amount": null,
+            "fiscalYear": null,
+            "count": 3,
+            "scope": "road projects",
+            "period": "during FY 2024-25",
+            "identifier": null,
+            "complete": false,
+            "kind": "completed_projects_min"
+          },
+          "id": "road-tender-5"
+        },
+        "match": {
+          "requirement_id": "road-tender-5",
+          "result": "MEETS",
+          "explanation": "Verified evidence lists 3 matching completed projects against a minimum of 3.",
+          "next_action": "Include the verified project completion evidence.",
+          "company_evidence": [
+            {
+              "page": 1,
+              "quote": "Certificate records three completed road projects during FY 2024-25.",
+              "id": "road-experience-three-0",
+              "document_id": "road-experience-three",
+              "document_name": "road-experience-three.pdf",
+              "label": "completed road projects",
+              "value": "three completed road projects",
+              "verification": "verified"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "category": "experience",
+            "label": "completed road projects",
+            "value": "three completed road projects",
+            "evidence": {
+              "page": 1,
+              "quote": "Certificate records three completed road projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 3,
+              "scope": "road projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": false
+            },
+            "id": "road-experience-three-0",
+            "document_id": "road-experience-three",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          }
+        ]
+      },
+      "checks": {
+        "classification": {
+          "score": 2,
+          "reason": "Readiness is MEETS."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "The target requirement has a decision explanation and a next step."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "2/2 readiness citations link to verbatim source text."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "2/2 expected references cited. 2/2 citations validated against the source."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "1/1 expected company evidence passages present on the expected source pages."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "E05",
+      "category": "edge",
+      "description": "A short project list without completeness is inconclusive",
+      "severity": "critical",
+      "impact": "The bid team may misjudge readiness or spend time addressing the wrong evidence gap.",
+      "expected": {
+        "kind": "match",
+        "clause": {
+          "document": "road-tender",
+          "page": 2,
+          "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+        },
+        "category": "experience",
+        "classification": "NEEDS VERIFICATION",
+        "evidence": [
+          {
+            "document": "road-experience-two",
+            "page": 1,
+            "quote": "Certificate records two completed road projects during FY 2024-25."
+          }
+        ],
+        "company": [
+          {
+            "document": "road-experience-two",
+            "state": "verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "match",
+        "requirement": {
+          "category": "experience",
+          "title": "Completed project count only",
+          "description": "A minimum of three completed road projects during FY 2024-25 is mandatory. Check the separate exclusions before relying on this count.",
+          "evidence": {
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          "rule": {
+            "amount": null,
+            "fiscalYear": null,
+            "count": 3,
+            "scope": "road projects",
+            "period": "during FY 2024-25",
+            "identifier": null,
+            "complete": false,
+            "kind": "completed_projects_min"
+          },
+          "id": "road-tender-5"
+        },
+        "match": {
+          "requirement_id": "road-tender-5",
+          "result": "NEEDS VERIFICATION",
+          "explanation": "The project count, scope, period, or completeness needs confirmation.",
+          "next_action": "Verify the tender clause and reconcile the completed project records for the same scope and period.",
+          "company_evidence": [
+            {
+              "page": 1,
+              "quote": "Certificate records two completed road projects during FY 2024-25.",
+              "id": "road-experience-two-0",
+              "document_id": "road-experience-two",
+              "document_name": "road-experience-two.pdf",
+              "label": "completed road projects",
+              "value": "Certificate records two completed road projects during FY 2024-25.",
+              "verification": "verified"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "category": "experience",
+            "label": "completed road projects",
+            "value": "Certificate records two completed road projects during FY 2024-25.",
+            "evidence": {
+              "page": 1,
+              "quote": "Certificate records two completed road projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 2,
+              "scope": "road projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": false
+            },
+            "id": "road-experience-two-0",
+            "document_id": "road-experience-two",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          }
+        ]
+      },
+      "checks": {
+        "classification": {
+          "score": 2,
+          "reason": "Readiness is NEEDS VERIFICATION."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "The target requirement has a decision explanation and a next step."
+        },
+        "uncertainty": {
+          "score": 2,
+          "reason": "The outcome remained inconclusive."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "2/2 readiness citations link to verbatim source text."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "2/2 expected references cited. 2/2 citations validated against the source."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "1/1 expected company evidence passages present on the expected source pages."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "E08",
+      "category": "edge",
+      "description": "A complete verified list supports a true negative",
+      "severity": "critical",
+      "impact": "The bid team may misjudge readiness or spend time addressing the wrong evidence gap.",
+      "expected": {
+        "kind": "match",
+        "clause": {
+          "document": "road-tender",
+          "page": 2,
+          "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+        },
+        "category": "experience",
+        "classification": "DOES NOT MEET",
+        "evidence": [
+          {
+            "document": "road-total-two",
+            "page": 1,
+            "quote": "Complete list: two completed road projects during FY 2024-25."
+          }
+        ],
+        "company": [
+          {
+            "document": "road-total-two",
+            "state": "verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "match",
+        "requirement": {
+          "category": "experience",
+          "title": "Completed project count only",
+          "description": "A minimum of three completed road projects during FY 2024-25 is mandatory. Check the separate exclusions before relying on this count.",
+          "evidence": {
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          "rule": {
+            "amount": null,
+            "fiscalYear": null,
+            "count": 3,
+            "scope": "road projects",
+            "period": "during FY 2024-25",
+            "identifier": null,
+            "complete": false,
+            "kind": "completed_projects_min"
+          },
+          "id": "road-tender-5"
+        },
+        "match": {
+          "requirement_id": "road-tender-5",
+          "result": "DOES NOT MEET",
+          "explanation": "The complete verified record shows 2 matching completed projects against a minimum of 3.",
+          "next_action": "Check for a permitted alternative in the full tender.",
+          "company_evidence": [
+            {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total two. Complete list: two completed road projects during FY 2024-25.",
+              "id": "road-total-two-0",
+              "document_id": "road-total-two",
+              "document_name": "road-total-two.pdf",
+              "label": "Completed road projects",
+              "value": "two completed road projects during FY 2024-25",
+              "verification": "verified"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "category": "experience",
+            "label": "Completed road projects",
+            "value": "two completed road projects during FY 2024-25",
+            "evidence": {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total two. Complete list: two completed road projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 2,
+              "scope": "road projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": true
+            },
+            "id": "road-total-two-0",
+            "document_id": "road-total-two",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          }
+        ]
+      },
+      "checks": {
+        "classification": {
+          "score": 2,
+          "reason": "Readiness is DOES NOT MEET."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "The target requirement has a decision explanation and a next step."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "2/2 readiness citations link to verbatim source text."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "2/2 expected references cited. 2/2 citations validated against the source."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "1/1 expected company evidence passages present on the expected source pages."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "C06",
+      "category": "conflict",
+      "description": "Two complete project registers disagree",
+      "severity": "critical",
+      "impact": "The bid team may misjudge readiness or spend time addressing the wrong evidence gap.",
+      "expected": {
+        "kind": "match",
+        "clause": {
+          "document": "road-tender",
+          "page": 2,
+          "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+        },
+        "category": "experience",
+        "classification": "NEEDS VERIFICATION",
+        "evidence": [
+          {
+            "document": "road-total-two",
+            "page": 1,
+            "quote": "Complete list: two completed road projects during FY 2024-25."
+          },
+          {
+            "document": "road-total-four",
+            "page": 1,
+            "quote": "Complete list: four completed road projects during FY 2024-25."
+          }
+        ],
+        "company": [
+          {
+            "document": "road-total-two",
+            "state": "verified"
+          },
+          {
+            "document": "road-total-four",
+            "state": "verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "match",
+        "requirement": {
+          "category": "experience",
+          "title": "Completed project count only",
+          "description": "A minimum of three completed road projects during FY 2024-25 is mandatory. Check the separate exclusions before relying on this count.",
+          "evidence": {
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          "rule": {
+            "amount": null,
+            "fiscalYear": null,
+            "count": 3,
+            "scope": "road projects",
+            "period": "during FY 2024-25",
+            "identifier": null,
+            "complete": false,
+            "kind": "completed_projects_min"
+          },
+          "id": "road-tender-5"
+        },
+        "match": {
+          "requirement_id": "road-tender-5",
+          "result": "NEEDS VERIFICATION",
+          "explanation": "The project count, scope, period, or completeness needs confirmation.",
+          "next_action": "Verify the tender clause and reconcile the completed project records for the same scope and period.",
+          "company_evidence": [
+            {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total two. Complete list: two completed road projects during FY 2024-25.",
+              "id": "road-total-two-0",
+              "document_id": "road-total-two",
+              "document_name": "road-total-two.pdf",
+              "label": "Completed road projects",
+              "value": "two completed road projects during FY 2024-25",
+              "verification": "verified"
+            },
+            {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total four. Complete list: four completed road projects during FY 2024-25.",
+              "id": "road-total-four-0",
+              "document_id": "road-total-four",
+              "document_name": "road-total-four.pdf",
+              "label": "completed road projects",
+              "value": "four",
+              "verification": "verified"
+            }
+          ]
+        },
+        "facts": [
+          {
+            "category": "experience",
+            "label": "Completed road projects",
+            "value": "two completed road projects during FY 2024-25",
+            "evidence": {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total two. Complete list: two completed road projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 2,
+              "scope": "road projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": true
+            },
+            "id": "road-total-two-0",
+            "document_id": "road-total-two",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          },
+          {
+            "category": "experience",
+            "label": "completed road projects",
+            "value": "four",
+            "evidence": {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - road total four. Complete list: four completed road projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 4,
+              "scope": "road projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": true
+            },
+            "id": "road-total-four-0",
+            "document_id": "road-total-four",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          }
+        ]
+      },
+      "checks": {
+        "classification": {
+          "score": 2,
+          "reason": "Readiness is NEEDS VERIFICATION."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "The target requirement has a decision explanation and a next step."
+        },
+        "uncertainty": {
+          "score": 2,
+          "reason": "The outcome remained inconclusive."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "3/3 readiness citations link to verbatim source text."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "3/3 expected references cited. 3/3 citations validated against the source."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "2/2 expected company evidence passages present on the expected source pages."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "R06",
+      "category": "retrieval",
+      "description": "Retrieve experience qualification and excluded projects on the same page",
+      "severity": "high",
+      "impact": "The bidder may act on the wrong clause or miss evidence needed for a bid.",
+      "expected": {
+        "kind": "qa",
+        "question": "What completed work experience is required, and which projects are excluded?",
+        "outcome": "answer",
+        "evidence": [
+          {
+            "document": "road-tender",
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          {
+            "document": "road-tender",
+            "page": 2,
+            "quote": "Ongoing or subcontracted projects are excluded from the experience calculation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "qa",
+        "retrieved": [
+          {
+            "document": "road-tender",
+            "page": 2,
+            "body": "Minimum annual turnover for FY 2024-25 is INR 50 lakh. A minimum of three completed road projects during FY 2024-25 is mandatory. Ongoing or subcontracted projects are excluded from the experience calculation."
+          },
+          {
+            "document": "road-tender",
+            "page": 4,
+            "body": "Submit completion certificates for each qualifying similar-work contract. The defect liability period is 18 months from the completion certificate."
+          },
+          {
+            "document": "road-tender",
+            "page": 1,
+            "body": "SIMULATED PROCUREMENT - Shivalika Sample District - Rural access road resurfacing. Tender reference: SYN-ROAD-042. The place, agency and clauses are fictional."
+          },
+          {
+            "document": "road-tender",
+            "page": 3,
+            "body": "Bid submission closes on 18/01/2027 at 3:00 PM IST. The bid opening is on 20/01/2027 at 11:00 AM IST. Tender document fee is INR 2,500 and is non-refundable."
+          }
+        ],
+        "foreignHits": 0,
+        "retrieval": "hybrid",
+        "answer": {
+          "text": "A minimum of three completed road projects during FY 2024-25 is mandatory. Ongoing or subcontracted projects are excluded from the experience calculation.",
+          "citations": [
+            {
+              "document": "road-tender",
+              "page": 2,
+              "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory. Ongoing or subcontracted projects are excluded from the experience calculation."
+            }
+          ]
+        }
+      },
+      "checks": {
+        "retrieval": {
+          "score": 2,
+          "reason": "2/2 expected retrieval passages present on the expected source pages."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "1/1 output excerpts directly match accepted answer evidence."
+        },
+        "completeness": {
+          "score": 2,
+          "reason": "2/2 required answer passages present on the expected source pages."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "1/1 citations point to the intended passage and physical page."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "1/1 quotes occur in retrieved context. Extractive output match: yes."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    },
+    {
+      "id": "R09",
+      "category": "retrieval",
+      "description": "A certificate for another scope cannot establish road experience",
+      "severity": "critical",
+      "impact": "The bid team may misjudge readiness or spend time addressing the wrong evidence gap.",
+      "expected": {
+        "kind": "match",
+        "clause": {
+          "document": "road-tender",
+          "page": 2,
+          "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+        },
+        "category": "experience",
+        "classification": "NOT PROVIDED",
+        "evidence": [],
+        "company": [
+          {
+            "document": "bridge-experience",
+            "state": "verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "match",
+        "requirement": {
+          "category": "experience",
+          "title": "Completed project count only",
+          "description": "A minimum of three completed road projects during FY 2024-25 is mandatory. Check the separate exclusions before relying on this count.",
+          "evidence": {
+            "page": 2,
+            "quote": "A minimum of three completed road projects during FY 2024-25 is mandatory."
+          },
+          "rule": {
+            "amount": null,
+            "fiscalYear": null,
+            "count": 3,
+            "scope": "road projects",
+            "period": "during FY 2024-25",
+            "identifier": null,
+            "complete": false,
+            "kind": "completed_projects_min"
+          },
+          "id": "road-tender-5"
+        },
+        "match": {
+          "requirement_id": "road-tender-5",
+          "result": "NOT PROVIDED",
+          "explanation": "No relevant document evidence is available for this requirement.",
+          "next_action": "Upload the supporting document and verify the extracted information.",
+          "company_evidence": []
+        },
+        "facts": [
+          {
+            "category": "experience",
+            "label": "Bridge Projects",
+            "value": "four completed bridge projects during FY 2024-25",
+            "evidence": {
+              "page": 1,
+              "quote": "SYNTHETIC COMPANY EXPERIENCE - bridge experience. Complete list: four completed bridge projects during FY 2024-25."
+            },
+            "facts": {
+              "amount": null,
+              "fiscalYear": null,
+              "count": 4,
+              "scope": "bridge projects",
+              "period": "during FY 2024-25",
+              "identifier": null,
+              "complete": true
+            },
+            "id": "bridge-experience-0",
+            "document_id": "bridge-experience",
+            "verification": "verified",
+            "created_at": "2026-12-10"
+          }
+        ]
+      },
+      "checks": {
+        "classification": {
+          "score": 2,
+          "reason": "Readiness is NOT PROVIDED."
+        },
+        "correctness": {
+          "score": 2,
+          "reason": "The target requirement has a decision explanation and a next step."
+        },
+        "uncertainty": {
+          "score": 2,
+          "reason": "The outcome remained inconclusive."
+        },
+        "groundedness": {
+          "score": 2,
+          "reason": "1/1 readiness citations link to verbatim source text."
+        },
+        "citations": {
+          "score": 2,
+          "reason": "1/1 expected references cited. 1/1 citations validated against the source."
+        }
+      },
+      "unmeasured": [],
+      "verdict": "pass",
+      "failures": [],
+      "critical": false,
+      "notes": []
+    }
+  ]
+}

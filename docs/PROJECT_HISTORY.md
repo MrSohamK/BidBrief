@@ -18,6 +18,10 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 13 December 2026 · Production guest check
+
+- Verified the public login, guest dashboard, turnover alternative, embeddings, printed and physical page citation, project minimum and invalid date on the PR #10 deployment. A fictional project exclusion appeared twice when Gemini already classified it as a disqualification. [PR #11](https://github.com/MrSohamK/BidBrief/pull/11) keeps that standalone risk and prevents a second copy. The [targeted rerun](../evals/reports/exclusion-followup/summary.md) passed all seven cases and 37 checks. Build, lint, types, 28 tests, database checks and both guest/setup browser tests passed.
+
 ## 13 December 2026 · Release verification and deployment
 
 - [Pull request #10](https://github.com/MrSohamK/BidBrief/pull/10) preserves conditional turnover clauses, printed pagination, adjacent citations, conflicting project registers and invalid numeric submission dates. Explicit project counts and separate exclusions get distinct decisions. Reanalyse earlier documents and rerun readiness to refresh stored findings. No database migration was required.

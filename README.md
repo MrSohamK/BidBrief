@@ -31,7 +31,7 @@ Next.js, TypeScript, Tailwind CSS, PDF.js, Google Gemini API, Supabase Auth and 
 
 ## AI Evaluation
 
-The [December 13 Gemini run](evals/reports/release-confirmed/summary.md) passed **60 of 60 synthetic cases** and all 297 checks. The [earlier benchmark](evals/reports/release-confirmed-diff/comparison.md) had 54 passes, one partial pass and five failures. Model outputs can vary. Check the cited clauses and exclusions before deciding whether to bid.
+The [December 13 Gemini run](evals/reports/release-confirmed/summary.md) passed **60 of 60 synthetic cases** and all 297 checks. The [earlier benchmark](evals/reports/release-confirmed-diff/comparison.md) had 54 passes, one partial pass and five failures. After a fix for duplicate project exclusions, [all seven related cases](evals/reports/exclusion-followup/summary.md) passed again. Model outputs can vary. Check the cited clauses and exclusions before deciding whether to bid.
 
 [Evaluation guide and earlier runs](evals/README.md) · [Browser checks](evals/reports/dec13-release/browser.md) · [Sample readiness report](evals/reports/dec13-release/readiness.pdf)
 
