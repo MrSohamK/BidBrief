@@ -30,7 +30,7 @@ export function finalData(findings: Finding[], retrieval: Job["retrieval"], kind
     })),
   };
   return {
-    ...tenderMetadata(items), retrieval,
+    ...tenderMetadata(findings), retrieval,
     requirements: items.filter(item => item.type === "requirement").map(item => ({
       category: item.category, title: item.label, description: item.value, evidence: item.evidence,
       rule: deriveRequirement({ ...item, qualifiers: projectQualifiers(item) }),
