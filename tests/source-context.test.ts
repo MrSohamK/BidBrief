@@ -69,7 +69,9 @@ test("count and exclusion stay separately visible when Gemini groups them or omi
     const finding: Finding = { ...fragment, category: "experience", rule: "review", value: quote,
       qualifiers: fields, evidence: { page: 3, quote } };
     const items = preserveTenderContext([finding], [{ page: 3, body }]);
-    const requirements = finalData(items, "hybrid", "tender").requirements!.map((r,i) => ({ ...r, id: String(i) }));
+    const tender = finalData(items, "hybrid", "tender");
+    assert.ok("requirements" in tender);
+    const requirements = tender.requirements.map((r, i) => ({ ...r, id: String(i) }));
     assert.deepEqual(requirements.map(r => r.evidence.quote), [minimum, exclusion]);
     const fact: Fact = {
       id: "record", document_id: "list", category: "experience", label: "Works", value: "two",
@@ -87,7 +89,9 @@ test("invalid printed deadlines survive omitted extraction without creating date
   const body = "Tender submission deadline: 31/04/2028.";
   const restored = preserveTenderContext([], [{ page: 5, body }]);
   assert.deepEqual(restored.map(i => i.evidence), [{ page: 5, quote: body }]);
-  assert.equal(finalData(restored, "hybrid", "tender").deadline, null);
+  const tender = finalData(restored, "hybrid", "tender");
+  assert.ok("deadline" in tender);
+  assert.equal(tender.deadline, null);
   assert.deepEqual(preserveTenderContext(restored, [{ page: 5, body }]), restored);
   assert.deepEqual(preserveTenderContext([], [{ page: 5, body: body.replace("31", "30") }]), []);
 });
