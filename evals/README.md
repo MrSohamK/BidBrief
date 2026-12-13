@@ -69,9 +69,20 @@ Use the same mode, dataset fingerprint, scoring version, and case selection. Com
 
 ## Recorded results
 
-- [Shipping offline baseline](reports/ship-before/summary.md), [rerun](reports/ship-after/summary.md), and [strict comparison](reports/ship-comparison/comparison.md) · Both runs selected all 60 cases. All 164 offline checks passed in both runs, with 26 completed cases and 34 requiring live-model checks. Separate regression tests cover compact `3 PM IST` cutoffs, foreign time zones, and multiple quoted cutoffs on the same date. Conflicting quotes stay visible and the tender and report request review.
-- A fresh full Gemini run stopped before processing because the shipping workspace had no `GEMINI_API_KEY`. The recorded December live runs below remain the evidence for full model coverage. Run the unchanged 60 cases with a development key to verify this release against Gemini.
+### December 13 release verification
 
+- [First release check](reports/dec13-full/summary.md) · 57 passes, one partial pass and two failures. The [comparison](reports/dec13-diff/comparison.md) identified C07 as a new critical miss. A separate retry passed. The original verdict stands.
+- [First stabilization run](reports/release-live/summary.md) · 59 passes and one failure. [C07, R01 and A04 passed](reports/release-live-diff/comparison.md). A turnover minimum with an explicit alternative now stays available for manual review even when extraction omits the clause or stops early. Answers preserve adjacent printed page labels and join adjacent excerpts only when the joined text occurs in one source chunk on the same physical page.
+- [C06 evidence](reports/release-live/results.json) · The model extracted “road” from one register and “road projects” from the other. Matching dropped the larger count and wrongly returned **DOES NOT MEET**. BidBrief now checks the exact completion phrase in the cited text before expanding a short scope. Replaying the two saved records returns **NEEDS VERIFICATION** with both sources. Distinct scopes such as rural road projects remain separate.
+- [After the scope fix](reports/verified-live/summary.md) · 58 passes and two extraction errors. Gemini was temporarily unavailable for N16 and E04. All 287 measured checks passed. The [two-case retry](reports/verified-retry/summary.md) passed all 10 previously unmeasured checks. These are separate runs.
+- [Browser verification](reports/dec13-release/browser.md) · The guest and signed-in workflows passed, including the [PDF export](reports/dec13-release/readiness.pdf).
+- [Offline rerun](reports/verified-offline/summary.md) · All 164 measured checks passed. [Strict comparison](reports/verified-offline-diff/comparison.md) found no regressions or coverage changes. The remaining 133 checks require live Gemini.
+
+The cases and scoring rules are unchanged. The pipeline fingerprint now includes the new source-context helper. The model can vary between runs. Always check the report against the original documents before making a bid decision.
+
+### Earlier runs
+
+- [Shipping offline baseline](reports/ship-before/summary.md), [rerun](reports/ship-after/summary.md), and [strict comparison](reports/ship-comparison/comparison.md) · Both runs selected all 60 cases. All 164 offline checks passed in both runs, with 26 completed cases and 34 requiring live-model checks. Separate regression tests cover compact `3 PM IST` cutoffs, foreign time zones, and multiple quoted cutoffs on the same date. Conflicting quotes stay visible and the tender and report request review.
 - [Offline baseline](reports/baseline-offline/summary.md) · 60 cases attempted. The 26 completed cases passed, 34 needed live-model checks, and two measured checks failed.
 - [Offline rerun](reports/after-dotted-deadline/summary.md) and [comparison](reports/dotted-deadline-comparison/comparison.md) · Accepted explicitly marked dotted clock times such as `3.30 PM IST` while keeping ambiguous times unset. R10 improved from 0 to 2 with no measured regression. At that stage R05 remained a keyword paraphrase miss.
 - [Keyword fallback baseline](reports/cloud-offline-before/summary.md), [rerun](reports/cloud-offline-after/summary.md) and [comparison](reports/cloud-offline-comparison/comparison.md) · R05 retrieval improved from 0/2 to 2/2 by searching related workmanship and defect liability terms when embeddings are unavailable. The source uses “defect liability period” on page 4. The question uses “workmanship guarantee”. A retrieved clause alone cannot establish that the terms have identical legal scope. All 26 completed offline cases passed in both runs. The other 34, including R05, remain incomplete.
@@ -92,11 +103,11 @@ The runs used the same synthetic dataset and scoring rules. The checkout revisio
 
 An initial ten-case rerun had eight passes. E08 still needed review and R01 failed. The following full run had 55 passes, one partial and four failures. Its E05 regression and C06 partial result motivated the project scope change. The valid comparison is between full runs with identical case selections. Model responses can vary between runs.
 
-### Last full live run and targeted follow-up
+### December 12 reference run and targeted follow-up
 
 [Full results](reports/live-final/summary.md) · [Baseline comparison](reports/live-comparison/comparison.md) · [Eight-case follow-up](reports/live-followup/summary.md)
 
-The last full run completed 60 cases with 54 passes, five failures and one partial. All 28 Q&A cases used hybrid search. The quality score rose from 94.0% to 96.6% of measured points. N11 gained four previously unavailable answer checks, so the two quality scores have different denominators. Strict comparison flagged R09 classification and A04 correctness and citations as regressions.
+The December 12 reference run completed 60 cases with 54 passes, five failures and one partial. All 28 Q&A cases used hybrid search. The quality score rose from 94.0% to 96.6% of measured points. N11 gained four previously unavailable answer checks, so the two quality scores have different denominators. Strict comparison flagged R09 classification and A04 correctness and citations as regressions.
 
 - N16, E08 and R09 returned **Needs Verification**. On page 2 the tender excludes ongoing or subcontracted projects. Gemini included this sentence in the minimum project clause. The matching rule correctly avoided deciding automatically in the presence of additional conditions. The fixture expects an automatic decision from count, scope and period alone. A reviewer should check the subcontracting condition before accepting a positive result.
 - R09 showed an unrelated bridge record for a road requirement. After the full run, the review path began filtering explicitly disjoint project scopes. Replaying the same evidence returned **Not Provided** with no bridge citation. Word matching may still miss synonyms. Missing and ambiguous evidence must remain inconclusive.
