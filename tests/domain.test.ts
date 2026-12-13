@@ -82,6 +82,22 @@ test("a truncated deadline value cannot turn a printed cutoff into an end-of-day
   assert.equal(deadlineFromSource("8/01/2027", quote), null);
   assert.equal(deadlineFromSource("18/01/2027", "Close by 3:00 PM IST on 18/01/2027."), null);
   assert.equal(deadlineFromSource("18/01/2027", "Close on 18/01/2027 by 15:00 IST."), null);
+  assert.equal(deadlineFromSource("18/01/2027", "Close on 18/01/2027 at 3 PM IST."), "2027-01-18T09:30:00.000Z");
+  assert.equal(deadlineFromSource("18/01/2027", "Close on 18/01/2027 at 3:00 PM, UTC."), null);
+  assert.equal(deadlineFromSource("18/01/2027", "Close on 18/01/2027 before noon."), null);
+  assert.equal(deadlineFromSource("18 Janitor 2027", "Close on 18 Janitor 2027."), null);
+});
+
+test("different source-backed cutoffs on the same date stay visible and require deadline review", () => {
+  const finding: Finding = { type: "metadata", category: "deadline", label: "Deadline", value: "18/01/2027",
+    rule: "review", qualifiers: emptyQualifiers, evidence: { page: 2, quote: "Submission closes on 18/01/2027 at 3 PM IST." } };
+  const other = { ...finding, evidence: { ...finding.evidence, quote: "Amended submission closes on 18/01/2027 at 4 PM IST." } };
+  const repeated = finalData([finding, finding], "full_text", "tender");
+  const conflicting = finalData([finding, other], "full_text", "tender");
+  assert.ok("deadline" in repeated && "deadline" in conflicting);
+  assert.equal(repeated.deadline, "2027-01-18T09:30:00.000Z");
+  assert.equal(conflicting.deadline, null);
+  assert.deepEqual(conflicting.metadata.deadline.map(item => item.evidence), [finding.evidence, other.evidence]);
 });
 
 test("project comparison restores a shortened FY phrase only from an unambiguous citation", () => {

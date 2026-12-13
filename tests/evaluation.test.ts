@@ -167,6 +167,8 @@ test("scoring detects fabricated quotes, reports errors and resists masked regre
   assert.deepEqual(diff.criticalIntroduced, [item.id]);
   assert.match(renderComparison(before, after), /## Regressions/);
   assert.match(renderRun(before), /100.0% of 1 completed/);
+  assert.match(renderRun(before), /1 hybrid, 0 keyword-only, 0 unavailable/);
+  assert.match(mixed, /Unmeasured checks\*\* 5 applicable checks/);
   const incomplete = scoreCase(item, {
     ...known, output: { kind: "qa", retrieval: "full_text", retrieved: [passage], foreignHits: 0 },
   });

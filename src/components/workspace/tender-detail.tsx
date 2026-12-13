@@ -43,6 +43,8 @@ export function TenderView({ id, tab, aiReady, data }: {
     <ProcessControls doc={doc} job={job} aiReady={aiReady}/>
     <TenderTabs href={`/tenders/${id}`} tab={tab}/>
     {tab === "overview" && <>
+      {ready && !tender.deadline && !!tender.metadata.deadline?.length &&
+        <Notice>Confirm the submission deadline in the cited tender clauses. The dates could not be resolved to a single cutoff.</Notice>}
       <section className="card panel"><div className="panel-header"><div><h2>Tender information</h2><p>Key details and excerpts from the source PDF.</p></div></div>
         <dl className="metadata-grid">{detailFields.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>
           {tender.metadata[key]?.length ? tender.metadata[key].map((item, index) => <details key={index}><summary>{key === "date" ? `${item.label} · ${item.value}` : item.value}</summary><Source evidence={item.evidence}/></details>)

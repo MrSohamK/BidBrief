@@ -53,6 +53,9 @@ test("guest uses the original workflow with uploaded PDFs and loses workspace da
   await expect(page.getByText("Verified FY 2024-25 turnover", { exact: false })).toBeVisible();
   await page.getByRole("link", { name: "View report" }).click();
   await expect(page.getByRole("heading", { name: "Requirements met" })).toBeVisible();
+  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = "true"; }; });
+  await page.getByRole("button", { name: "Print / save PDF" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-print-requested", "true");
   expect((await page.pdf()).subarray(0, 5).toString()).toBe("%PDF-");
   expect(writes.length).toBeGreaterThan(0);
   expect([...new Set(writes)]).toEqual(["/api/guest"]);

@@ -57,6 +57,8 @@ Critical findings include workspace leakage, fabricated evidence, document instr
 
 Each run writes `results.json` and `summary.md` to `evals/reports/<run-name>/`. Pass `--name` to choose the directory. Generated runs are ignored by Git unless explicitly curated. Keep the raw results with the report if you want to reproduce a comparison.
 
+The summary counts measured and unmeasured checks and shows how many Q&A cases used hybrid search, keyword fallback, or reached neither. Each failure includes its score reason and any unmeasured dimensions. Critical case IDs appear in the header for triage.
+
 ```sh
 npm run eval -- --baseline evals/reports/baseline-offline/results.json \
   --latest evals/reports/after-dotted-deadline/results.json \
@@ -66,6 +68,9 @@ npm run eval -- --baseline evals/reports/baseline-offline/results.json \
 Use the same mode, dataset fingerprint, scoring version, and case selection. Comparison reports changes in aggregate scores, individual dimensions and cases, critical cases, and measurement coverage. With `--strict`, a comparison exits 1 for a score regression, a new critical case, or changed coverage. A strict individual run exits 1 for any result other than a pass. Setup errors, including a missing live key, exit 2.
 
 ## Recorded results
+
+- [Shipping offline baseline](reports/ship-before/summary.md), [rerun](reports/ship-after/summary.md), and [strict comparison](reports/ship-comparison/comparison.md) · Both runs selected all 60 cases. All 164 offline checks passed in both runs, with 26 completed cases and 34 requiring live-model checks. Separate regression tests cover compact `3 PM IST` cutoffs, foreign time zones, and multiple quoted cutoffs on the same date. Conflicting quotes stay visible and the tender and report request review.
+- A fresh full Gemini run stopped before processing because the shipping workspace had no `GEMINI_API_KEY`. The recorded December live runs below remain the evidence for full model coverage. Run the unchanged 60 cases with a development key to verify this release against Gemini.
 
 - [Offline baseline](reports/baseline-offline/summary.md) · 60 cases attempted. The 26 completed cases passed, 34 needed live-model checks, and two measured checks failed.
 - [Offline rerun](reports/after-dotted-deadline/summary.md) and [comparison](reports/dotted-deadline-comparison/comparison.md) · Accepted explicitly marked dotted clock times such as `3.30 PM IST` while keeping ambiguous times unset. R10 improved from 0 to 2 with no measured regression. At that stage R05 remained a keyword paraphrase miss.

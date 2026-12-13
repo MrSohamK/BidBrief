@@ -18,6 +18,13 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 | Deterministic readiness rules and reports | `src/app/api/match`, `src/lib/matching.ts`, `src/components/readiness.tsx` |
 | Guest entry and temporary workspace | `src/app/demo/route.ts`, `src/components/guest-context.tsx`, `src/lib/guest-workspace.ts`, `src/app/api/guest` |
 
+## 13 December 2026 · Shipping review
+
+- Reproduced dropped compact IST times and conflicting cutoffs collapsed by metadata deduplication. The tender and PDF report now surface unresolved deadlines with original evidence. Reanalysis applies the new cutoff logic to existing tender files.
+- Added evaluation coverage and retrieval-mode totals to the summary. Kept the original dataset and strict evidence assertions. A fresh full live run still needs a development Gemini key. The last full saved live benchmark remains 54 passes, one partial and five failures out of 60.
+- The shipping offline comparison ran the same 60 cases on both revisions. Both scored 328/328 over 164 measured checks and completed 26 cases. Strict comparison found no regressions or coverage changes. [Shipping comparison](../evals/reports/ship-comparison/comparison.md)
+- Verified the deployed guest API with two fictional PDFs. Live Gemini returned extracted findings, 768-dimensional embeddings and a page 2 citation. The production payloads supported the expected readiness decision in a local comparison. [Evaluation guide](../evals/README.md)
+
 ## 12 December 2026 · Evaluation coverage and evidence review
 
 - After Cloud access was configured, the live N01 smoke test passed. Three full Gemini runs recorded 50, 55 and 54 passes. The last had five failures and one partial. The evaluator separates execution errors from completed cases and lists unmeasured checks. [Comparison](../evals/reports/live-comparison/comparison.md)

@@ -29,6 +29,10 @@ Small bid teams and tender consultants have to read lengthy government tender PD
 
 Next.js, TypeScript, Tailwind CSS, PDF.js, Google Gemini API, Supabase Auth and Storage, PostgreSQL with pgvector, and Vercel. Tender Q&A uses hybrid retrieval-augmented generation (RAG) with keyword and semantic search.
 
+## AI Evaluation
+
+The internal benchmark uses 60 synthetic cases to test retrieval, grounded answers, citations, and readiness decisions. The latest recorded full Gemini run completed all 60 cases, with **54 passes, one partial pass, and five failures**. The release’s offline checks measure PDF processing, keyword retrieval, and readiness rules. [Evaluation guide and results](evals/README.md)
+
 ## Live Application
 
 Sign-up is required to save a workspace across sessions. **Continue as guest** opens a temporary workspace without an account.

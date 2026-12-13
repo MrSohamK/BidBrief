@@ -26,6 +26,7 @@ export function ReportView({ id, data }: { id: string; data?: {
   const headings = ["Requirements met", "Requirements not met", "Items needing verification", "Missing evidence and documents"];
   const risks = requirements.filter(requirement => requirement.category === "disqualification" || requirement.category === "emd" || requirement.category === "fee");
   const readinessLink = `/tenders/${id}?tab=readiness`;
+  const deadlines = tender.metadata.deadline ?? [];
 
   return <article className="report">
     <div className="no-print"><Link className="text-link back-link" href={readinessLink}><ArrowLeft size={16}/> Bid readiness</Link></div>
@@ -33,8 +34,9 @@ export function ReportView({ id, data }: { id: string; data?: {
     {!current ? <Notice>The readiness report needs a current comparison. <Link href={readinessLink}>Run the readiness check</Link>.</Notice> : <>
       <section className="card form-card report-overview"><h2>Tender overview</h2>
         <dl><div><dt>Issuing organisation</dt><dd>{tender.issuer ?? "Unavailable"}</dd></div><div><dt>Tender reference</dt><dd>{tender.reference_number ?? "Unavailable"}</dd></div>
-          <div><dt>Submission deadline</dt><dd>{tender.metadata.deadline?.map(item => item.value).join(" / ") || "Unavailable"}</dd></div>
+          <div><dt>Submission deadline</dt><dd>{tender.deadline ? deadlines[0]?.value ?? "Unavailable" : deadlines.length ? "Needs verification" : "Unavailable"}</dd></div>
           <div><dt>Source PDF</dt><dd>{doc.filename}</dd></div><div><dt>Checked</dt><dd>{formatDate(tender.checked_at, true)} IST</dd></div></dl>
+        {!tender.deadline && deadlines.map((item, index) => <Source key={index} evidence={item.evidence}/>)}
         <p>Review this report with the original tender and any amendments. The issuing organisation determines final eligibility. For planning purposes only.</p>
       </section>
       <section className="card panel"><div className="panel-header"><div><h2>Eligibility summary</h2><p>{requirements.length} extracted requirements assessed.</p></div></div>

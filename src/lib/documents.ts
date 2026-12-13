@@ -71,7 +71,8 @@ export function groundedFindings(findings: Finding[], chunks: Chunk[], kind: "te
   });
 }
 
-const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const otherTimeZone = /^(?:[.,;(]\s*)?(?:UTC\b|GMT\b|[ECMP][SD]T\b|CET\b|CEST\b|BST\b|[+-]\d{2}(?::?\d{2})?\b)/i;
 
 export function deadlineFromSource(value: string, quote: string) {
   const cleaned = normalizeText(value);
@@ -84,7 +85,9 @@ export function deadlineFromSource(value: string, quote: string) {
   const iso = dateStart[1].length === 4;
   const year = Number(iso ? dateStart[1] : dateStart[3]);
   const day = Number(iso ? dateStart[3] : dateStart[1]);
-  const month = /^\d+$/.test(dateStart[2]) ? Number(dateStart[2]) : months.indexOf(dateStart[2].slice(0, 3).toLowerCase()) + 1;
+  const monthText = dateStart[2].toLowerCase();
+  const month = /^\d+$/.test(monthText) ? Number(monthText) :
+    months.findIndex(name => monthText === name || monthText === name.slice(0, 3) || (name === "september" && monthText === "sept")) + 1;
   // An extracted value can stop at the date (or before PM) even when the
   // citation gives a precise cutoff. Never silently extend it to end of day.
   const date = dateStart[0];
@@ -93,18 +96,19 @@ export function deadlineFromSource(value: string, quote: string) {
       /\d/.test(source[position + date.length] ?? "")) return null;
   const rest = source.slice(position + date.length).trim().replace(/^,\s*/, "");
   const tail = cleaned.slice(date.length).trim().replace(/^,\s*/, "");
-  const clock = rest.match(/^(?:at\s+)?(\d{1,2})([:.])(\d{2})(?::(\d{2}))?\s*(am|pm)?\s*(?:IST)?(?=$|[.,;)])/i);
+  const clock = rest.match(/^(?:at\s+)?(\d{1,2})(?:([:.])(\d{2})(?::(\d{2}))?)?\s*(am|pm)?\s*(?:IST)?(?=$|[.,;)])/i);
   if (clock) {
-    if (!clock[0].startsWith(tail) || (clock[2] === "." && !clock[5])) return null;
+    if (!clock[0].startsWith(tail) || ((!clock[2] || clock[2] === ".") && !clock[5]) ||
+        otherTimeZone.test(rest.slice(clock[0].length).trim())) return null;
   } else {
     // If a clock appears elsewhere in the citation we cannot safely assign
     // the date-only default. Leave the deadline for manual review.
     const surrounding = source.slice(0, position) + " " + rest;
     if ((tail && tail.toUpperCase() !== "IST") || /^(?:at\s+\d|\d{1,2}[:.])/i.test(rest) ||
-        /\b\d{1,2}(?:[:.]\d{2}|\s*(?:am|pm)\b)/i.test(surrounding)) return null;
+        otherTimeZone.test(rest) || /\b(?:noon|midnight)\b|\b\d{1,2}(?:[:.]\d{2}|\s*(?:am|pm)\b)/i.test(surrounding)) return null;
   }
   let hour = clock ? Number(clock[1]) : 23;
-  const minute = clock ? Number(clock[3]) : 59;
+  const minute = clock ? Number(clock[3] ?? 0) : 59;
   const second = clock ? Number(clock[4] ?? 0) : 59;
   const meridiem = clock?.[5]?.toLowerCase();
   if (meridiem) {
@@ -121,11 +125,13 @@ export function tenderMetadata(findings: Finding[]) {
   const metadata: Metadata = {};
   for (const finding of findings.filter(item => item.type === "metadata")) {
     const items = metadata[finding.category] ??= [];
-    if (!items.some(item => normalizeText(item.value).toLowerCase() === normalizeText(finding.value).toLowerCase())) {
+    if (!items.some(item => normalizeText(item.value).toLowerCase() === normalizeText(finding.value).toLowerCase() &&
+        (finding.category !== "deadline" || (item.evidence.page === finding.evidence.page && item.evidence.quote === finding.evidence.quote)))) {
       items.push({ label: finding.label, value: finding.value, evidence: finding.evidence });
     }
   }
   const single = (key: string) => metadata[key]?.length === 1 ? metadata[key][0].value : null;
-  const deadline = metadata.deadline?.length === 1 ? deadlineFromSource(metadata.deadline[0].value, metadata.deadline[0].evidence.quote) : null;
+  const deadlines = new Set(metadata.deadline?.map(item => deadlineFromSource(item.value, item.evidence.quote)));
+  const deadline = deadlines.size === 1 ? Array.from(deadlines)[0] : null;
   return { metadata, title: single("title"), reference: single("reference"), issuer: single("issuer"), deadline };
 }

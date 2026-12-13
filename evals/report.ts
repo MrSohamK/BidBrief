@@ -79,6 +79,11 @@ export function summarize(report: RunReport) {
 
 export function renderRun(report: RunReport) {
   const { total, overall, byDimension, byCategory, patterns } = summarize(report);
+  const qa = report.cases.filter(item => item.expected.kind === "qa");
+  const hybrid = qa.filter(item => item.output?.kind === "qa" && item.output.retrieval === "hybrid").length;
+  const keyword = qa.filter(item => item.output?.kind === "qa" && item.output.retrieval === "full_text").length;
+  const unmeasured = byDimension.reduce((count, row) => count + row.unmeasured, 0);
+  const critical = report.cases.filter(item => item.critical).map(item => item.id);
   const lines = [
     "# BidBrief evaluation run", "",
     `Run at ${report.at} with ${report.mode} scoring. Source revision \`${report.revision}\`. ${report.providerCalls} Gemini operations attempted by the runner.`,
@@ -90,6 +95,9 @@ export function renderRun(report: RunReport) {
     `**Average quality score** ${percent(overall.points, overall.possible)} across ${overall.count} scored checks (${overall.points}/${overall.possible} points).`,
     `**Case pass rate** ${percent(total.pass, total.terminal)} of ${total.terminal} ${total.error ? "terminal results including execution errors" : "completed cases"}. ${total.pass} passed, ${total.partial} partial, ${total.fail} failed.`,
     `**Evaluation coverage** ${total.complete} of ${total.total} cases completed, ${total.incomplete} incomplete. Execution errors ${total.error}. Critical cases ${total.critical}.`,
+    `**Unmeasured checks** ${unmeasured} applicable checks lacked pipeline output.`,
+    ...(qa.length ? [`**Q&A retrieval** ${hybrid} hybrid, ${keyword} keyword-only, ${qa.length - hybrid - keyword} unavailable across ${qa.length} cases.`] : []),
+    ...(critical.length ? [`**Critical case IDs** ${critical.join(", ")}.`] : []),
     "",
     "## Dimensions", "",
     "| Dimension | Quality | Checks scored | Applicable checks unmeasured |",
@@ -122,6 +130,7 @@ export function renderRun(report: RunReport) {
       item.impact,
       ...Object.entries(item.checks).filter(([, check]) => check.score !== 2).map(([name, check]) => `- ${name} ${check.score}/2. ${check.reason}`),
       ...(item.error ? [`- ${item.error.stage} error. ${item.error.message}`] : []),
+      ...(item.unmeasured.length ? [`- Unmeasured dimensions. ${item.unmeasured.join(", ")}.`] : []),
       "",
     ]),
   ];
