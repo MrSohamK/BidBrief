@@ -71,3 +71,8 @@ BidBrief helps Indian MSMEs decide whether they are ready to bid on a tender. It
 ## 5 December 2026 · MVP merged
 
 - The first release included Supabase email auth and row-level workspace isolation, private PDF uploads, resumable Gemini extraction, tender-scoped hybrid retrieval, evidence verification, and readiness reporting. The extraction pipeline validates quotes against numbered PDF pages before storing them. The readiness engine uses comparable verified evidence and sends ambiguous clauses for review. [MVP pull request](https://github.com/MrSohamK/BidBrief/pull/1)
+
+## 13 December 2026 · Release checks on ee9c29a
+
+- [Live comparison](../evals/reports/dec13-diff/comparison.md) recorded 57 passes, 1 partial, 2 failures and no unmeasured checks. Hold for critical C07 (passed a separate retry) and persistent R01. No scoring changes.
+- [Signed-in Chromium workflow](../evals/reports/dec13-full/browser.md) passed before and after 5fa67c4 corrected singular wording in the saved readiness report.
