@@ -230,3 +230,27 @@ test("keyword search can find related tender terms without confusing a bank guar
   assert.deepEqual(searchGuestTender(chunks, "Bank guarantee?", [], null), []);
   assert.deepEqual(searchGuestTender(chunks, "Deposit amount?", [], null), []);
 });
+
+test("a shortened project scope cannot hide a conflicting company register", () => {
+  const fields = { ...emptyQualifiers, scope: "water supply projects", period: "during FY 2025-26" };
+  const projects: Requirement = {
+    ...requirement, category: "experience", rule: { ...fields, kind: "completed_projects_min", count: 3 },
+    evidence: { page: 2, quote: "At least three completed water supply projects during FY 2025-26 are required." },
+  };
+  const low: Fact = { ...fact, category: "experience", facts: { ...fields, count: 2, complete: true },
+    evidence: { page: 1, quote: "Complete list: two completed water supply projects during FY 2025-26." } };
+  const high: Fact = { ...low, id: "second", document_id: "other", facts: { ...low.facts, scope: "water supply", count: 4 },
+    evidence: { page: 2, quote: "Total: four completed water supply projects during FY 2025-26." } };
+  const compare = (...facts: Fact[]) => compareRequirements([projects], facts, {})[0];
+  assert.equal(compare(low).result, "DOES NOT MEET");
+  assert.equal(compare(high).result, "MEETS");
+  for (const verification of ["verified", "pending"] as const) {
+    const decision = compare(low, { ...high, verification });
+    assert.equal(decision.result, "NEEDS VERIFICATION");
+    assert.equal(decision.company_evidence.length, 2);
+  }
+  const source = { ...turnover, type: "fact" as const, category: "experience", evidence: high.evidence, qualifiers: high.facts };
+  assert.equal(finalData([source], "hybrid", "company").facts![0].facts.scope, fields.scope);
+  assert.equal(compare({ ...high, evidence: { ...high.evidence,
+    quote: high.evidence.quote.replace("water supply", "rural water supply") } }).result, "NOT PROVIDED");
+});
